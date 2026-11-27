@@ -20,6 +20,7 @@ You can try replacing the FFmpeg DLL files with ones that support your version o
 * [avlib_vdplugin     ](https://github.com/v0lt/avlib_vdplugin)
 * [scripted_vdplugin  ](https://github.com/v0lt/scripted_vdplugin)
 * [MPEG2_vdplugin     ](https://github.com/v0lt/MPEG2_vdplugin)
+* [x264_vdplugin      ](https://github.com/v0lt/x264_vdplugin)
 
 ## Links
 * [VirtualDub website ](https://www.virtualdub.org/)

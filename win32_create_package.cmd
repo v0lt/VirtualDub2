@@ -29,6 +29,11 @@ IF NOT EXIST "..\MPEG2_vdplugin\_bin\Release_x86\MPEG2.vdplugin" (
   GOTO :END
 )
 
+IF NOT EXIST "..\x264_vdplugin\_bin\Release_x86\x264.vdplugin" (
+  ECHO x264_vdplugin not compiled.
+  GOTO :END
+)
+
 REM -------------------------------------
 
 FOR /F "tokens=2*" %%A IN (
@@ -83,6 +88,11 @@ COPY /Y /V "..\scripted_vdplugin\history.txt"                                 "%
 COPY /Y /V "..\MPEG2_vdplugin\_bin\Release_x86\MPEG2.vdplugin"    "%PCKG_DIR%\plugins32\MPEG2.vdplugin"
 COPY /Y /V "..\MPEG2_vdplugin\Readme.txt"                         "%PCKG_DIR%\plugins32\MPEG2_Readme.txt"
 COPY /Y /V "..\MPEG2_vdplugin\history.txt"                        "%PCKG_DIR%\plugins32\MPEG2_history.txt"
+
+COPY /Y /V "..\x264_vdplugin\libx264\bin_win32\libx264-165.dll"  "%PCKG_DIR%\libx264-165.dll"
+COPY /Y /V "..\x264_vdplugin\_bin\Release_x86\x264.vdplugin"     "%PCKG_DIR%\plugins32\x264.vdplugin"
+COPY /Y /V "..\x264_vdplugin\Readme.txt"                         "%PCKG_DIR%\plugins32\x264_Readme.txt"
+COPY /Y /V "..\x264_vdplugin\history.txt"                        "%PCKG_DIR%\plugins32\x264_history.txt"
 
 REM -------------------------------------
 

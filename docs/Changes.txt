@@ -6,6 +6,11 @@ Updated avlib-1.vdplugin 1.2.0.x dev.
     The FFmpeg 9.0.2 x64 build from BtbN is used.
     The FFmpeg 9.0.2 win32 build from Defisym is used.
 
+Updated x264.vdplugin 2.0.0.x dev.
+    x264 core 165 is now supported. The file libx264-165.dll is required.
+    A single plugin is now used for encoding 8-bit and 10-bit video.
+
+
 2.5.7.1257 - 2026-10-17
 -----------------------
 Fixed the removal of temporary VFW codec registrations when both x86 and x64 versions of VirtualDub2 were running simultaneously.
