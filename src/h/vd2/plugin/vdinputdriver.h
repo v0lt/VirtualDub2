@@ -3,7 +3,7 @@
 //
 // Copyright (C) 1998-2007 Avery Lee, All Rights Reserved.
 // Copyright (C) 2015-2020 Anton Shekhovtsov
-// Copyright (C) 2025 v0lt
+// Copyright (C) 2025-2026 v0lt
 //
 // SPDX-License-Identifier: Zlib
 //
@@ -439,7 +439,7 @@ struct VDXStreamInfo {
 	//uint8_t *extradata;
 	//int      extradata_size;
 
-	int format;
+	int format;          // AVPixelFormat
 	sint64 bit_rate;
 	int bits_per_coded_sample;
 	int bits_per_raw_sample;
@@ -453,12 +453,12 @@ struct VDXStreamInfo {
 	// video only
 	int sar_width;
 	int sar_height;
-	int field_order;
-	int color_range;
-	int color_primaries;
-	int color_trc;
-	int color_space;
-	int chroma_location;
+	int field_order;     // AVFieldOrder
+	int color_range;     // AVColorRange
+	int color_primaries; // AVColorPrimaries
+	int color_trc;       // AVColorTransferCharacteristic
+	int color_space;     // AVColorSpace
+	int chroma_location; // AVChromaLocation
 	int video_delay;
 
 	// audio only
@@ -473,32 +473,32 @@ struct VDXStreamInfo {
 
 	VDXStreamInfo() {
 		memset(&aviHeader,0,sizeof(aviHeader));
-		version = 2;
-		avcodec_version = 0;
+		version               = 2;
+		avcodec_version       = 0;
 
-		format = -1;
-		bit_rate = 0;
+		format                = -1; // AV_PIX_FMT_NONE
+		bit_rate              = 0;
 		bits_per_coded_sample = 0;
-		bits_per_raw_sample = 0;
-		profile = -99;
-		level = -99;
-		sar_width = 0;
-		sar_height = 1;
-		field_order = 0;
-		color_range = 0;
-		color_primaries = 2;
-		color_trc = 2;
-		color_space = 2;
-		chroma_location = 0;
-		video_delay = 0;
+		bits_per_raw_sample   = 0;
+		profile               = -99;
+		level                 = -99;
+		sar_width             = 0;
+		sar_height            = 1;
+		field_order           = 0; // AV_FIELD_UNKNOWN
+		color_range           = 0; // AVCOL_RANGE_UNSPECIFIED
+		color_primaries       = 2; // AVCOL_PRI_UNSPECIFIED
+		color_trc             = 2; // AVCOL_TRC_UNSPECIFIED
+		color_space           = 2; // AVCOL_SPC_UNSPECIFIED
+		chroma_location       = 0; // AVCHROMA_LOC_UNSPECIFIED
+		video_delay           = 0;
 
-		frame_size = 0;
-		block_align = 0;
-		initial_padding = 0;
-		trailing_padding = 0;
+		frame_size            = 0;
+		block_align           = 0;
+		initial_padding       = 0;
+		trailing_padding      = 0;
 
-		start_num = 0;
-		start_den = 1;
+		start_num             = 0;
+		start_den             = 1;
 	}
 };
 
