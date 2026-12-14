@@ -480,8 +480,8 @@ struct VDXStreamInfo {
 		bit_rate              = 0;
 		bits_per_coded_sample = 0;
 		bits_per_raw_sample   = 0;
-		profile               = -99;
-		level                 = -99;
+		profile               = -99; // AV_PROFILE_UNKNOWN
+		level                 = -99; // AV_LEVEL_UNKNOWN
 		sar_width             = 0;
 		sar_height            = 1;
 		field_order           = 0; // AV_FIELD_UNKNOWN
@@ -549,7 +549,7 @@ public:
 		}
 	};
 
-	virtual void	VDXAPIENTRY Init(const wchar_t *path, const char* format) = 0;
+	virtual void VDXAPIENTRY Init(const wchar_t *path, const char* format) = 0;
 	virtual uint32 VDXAPIENTRY CreateStream(int type) = 0;
 	virtual void VDXAPIENTRY SetVideo(uint32 index, const VDXStreamInfo& si, const void *pFormat, int cbFormat) = 0;
 	virtual void VDXAPIENTRY SetAudio(uint32 index, const VDXStreamInfo& si, const void *pFormat, int cbFormat) = 0;
