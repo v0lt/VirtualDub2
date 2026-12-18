@@ -2291,6 +2291,7 @@ void MakeOutputFormat::combine() {
 	if (!out.format) out.format = s.format;
 	if (!out.colorSpaceMode) out.colorSpaceMode = s.colorSpaceMode;
 	if (!out.colorRangeMode) out.colorRangeMode = s.colorRangeMode;
+	if (!out.fieldOrderMode) out.fieldOrderMode = s.fieldOrderMode;
 	out = VDPixmapFormatCombine(out);
 }
 

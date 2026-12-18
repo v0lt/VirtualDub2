@@ -551,6 +551,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
 
 	if (format.colorSpaceMode) r.colorSpaceMode = format.colorSpaceMode;
 	if (format.colorRangeMode) r.colorRangeMode = format.colorRangeMode;
+	if (format.fieldOrderMode) r.fieldOrderMode = format.fieldOrderMode;
 
 	return r;
 }
@@ -569,6 +570,7 @@ VDPixmapFormatEx VDPixmapFormatCombineOpt(VDPixmapFormatEx format, VDPixmapForma
 		VDPixmapFormatEx r = VDPixmapFormatNormalize(format);
 		if (opt.colorSpaceMode) r.colorSpaceMode = opt.colorSpaceMode;
 		if (opt.colorRangeMode) r.colorRangeMode = opt.colorRangeMode;
+		if (opt.fieldOrderMode) r.fieldOrderMode = opt.fieldOrderMode;
 		return VDPixmapFormatCombine(r);
 	} else {
 		return VDPixmapFormatCombine(format);
@@ -586,9 +588,11 @@ VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format) {
 	if (type==0) {
 		r.colorSpaceMode = vd2::kColorSpaceMode_None;
 		r.colorRangeMode = vd2::kColorRangeMode_None;
+		r.fieldOrderMode = vd2::kFieldOrderMode_None;
 	} else {
 		if (!r.colorSpaceMode) r.colorSpaceMode = vd2::kColorSpaceMode_601;
 		if (!r.colorRangeMode) r.colorRangeMode = vd2::kColorRangeMode_Limited;
+		if (!r.fieldOrderMode) r.fieldOrderMode = vd2::kFieldOrderMode_Progressive;
 	}
 
 	if (type!=2) return r;
@@ -1774,6 +1778,7 @@ void VDPixmapBuffer::init(const VDPixmapLayout& layout, uint32 additionalPadding
 	info.clear();
 	info.colorSpaceMode = layout.formatEx.colorSpaceMode;
 	info.colorRangeMode = layout.formatEx.colorRangeMode;
+	info.fieldOrderMode = layout.formatEx.fieldOrderMode;
 	data	= p + layout.data - mino;
 	data2	= p + layout.data2 - mino;
 	data3	= p + layout.data3 - mino;

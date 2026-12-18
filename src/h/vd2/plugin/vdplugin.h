@@ -3,7 +3,7 @@
 //
 // Copyright (C) 1998-2007 Avery Lee, All Rights Reserved.
 // Copyright (C) 2015-2018 Anton Shekhovtsov
-// Copyright (C) 2024-2025 v0lt
+// Copyright (C) 2024-2026 v0lt
 //
 // SPDX-License-Identifier: Zlib
 //
@@ -159,6 +159,14 @@ namespace vd2 {
 		kColorRangeModeCount
 	};
 
+	enum FieldOrderMode {
+		kFieldOrderMode_None,
+		kFieldOrderMode_Progressive,
+		kFieldOrderMode_TFF,
+		kFieldOrderMode_BFF,
+		kFieldOrderModeCount
+	};
+
 	// converts 0xF0 -> 0xFF etc
 	inline int depth_mask(int ref) { return (ref + (ref & -ref))-1; }
 
@@ -191,6 +199,8 @@ struct FilterModPixmapInfo {
 	// FilterModVersion>=5
 	vd2::ColorSpaceMode colorSpaceMode;
 	vd2::ColorRangeMode colorRangeMode;
+	// FilterModVersion>=11
+	vd2::FieldOrderMode fieldOrderMode; // experimental
 
 	FilterModPixmapInfo() {
 		clear();
@@ -206,6 +216,7 @@ struct FilterModPixmapInfo {
 		frame_num = -1;
 		colorSpaceMode = vd2::kColorSpaceMode_None;
 		colorRangeMode = vd2::kColorRangeMode_None;
+		fieldOrderMode = vd2::kFieldOrderMode_None;
 	}
 
 	void copy_ref(const FilterModPixmapInfo& a) {

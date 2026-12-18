@@ -2,7 +2,7 @@
 //
 // Copyright (C) 1998-2009 Avery Lee
 // Copyright (C) 2015-2019 Anton Shekhovtsov
-// Copyright (C) 2025 v0lt
+// Copyright (C) 2025-2026 v0lt
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
@@ -1178,9 +1178,11 @@ uint32 FilterInstance::Prepare(const VFBitmapInternal *inputs, uint32 numInputs,
 
 				mRealSrc.mPixmap.info.colorSpaceMode = mRealSrc.mPixmapLayout.formatEx.colorSpaceMode;
 				mRealSrc.mPixmap.info.colorRangeMode = mRealSrc.mPixmapLayout.formatEx.colorRangeMode;
+				mRealSrc.mPixmap.info.fieldOrderMode = mRealSrc.mPixmapLayout.formatEx.fieldOrderMode;
 
 				mRealDst.mPixmap.info.colorSpaceMode = mRealDst.mPixmapLayout.formatEx.colorSpaceMode;
 				mRealDst.mPixmap.info.colorRangeMode = mRealDst.mPixmapLayout.formatEx.colorRangeMode;
+				mRealDst.mPixmap.info.fieldOrderMode = mRealDst.mPixmapLayout.formatEx.fieldOrderMode;
 
 				flags = filter->paramProc(AsVDXFilterActivation(), &g_VDFilterCallbacks);
 
@@ -1191,6 +1193,7 @@ uint32 FilterInstance::Prepare(const VFBitmapInternal *inputs, uint32 numInputs,
 					if (VDPixmapFormatMatrixType(streamInfo.reqFormat)==1) {
 						streamInfo.reqFormat.colorSpaceMode = mRealSrc.mPixmap.info.colorSpaceMode;
 						streamInfo.reqFormat.colorRangeMode = mRealSrc.mPixmap.info.colorRangeMode;
+						streamInfo.reqFormat.fieldOrderMode = mRealSrc.mPixmap.info.fieldOrderMode;
 					}
 
 					// for aliasFormat
@@ -1198,6 +1201,7 @@ uint32 FilterInstance::Prepare(const VFBitmapInternal *inputs, uint32 numInputs,
 					if (VDPixmapFormatMatrixType(mRealDst.mPixmapLayout.format)==1) {
 						mRealDst.mPixmapLayout.formatEx.colorSpaceMode = mRealDst.mPixmap.info.colorSpaceMode;
 						mRealDst.mPixmapLayout.formatEx.colorRangeMode = mRealDst.mPixmap.info.colorRangeMode;
+						mRealDst.mPixmapLayout.formatEx.fieldOrderMode = mRealDst.mPixmap.info.fieldOrderMode;
 					}
 				}
 			}

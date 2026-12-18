@@ -2,7 +2,7 @@
 //
 // Copyright (C) 1998-2009 Avery Lee
 // Copyright (C) 2015-2018 Anton Shekhovtsov
-// Copyright (C) 2024-2025 v0lt
+// Copyright (C) 2024-2026 v0lt
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
@@ -1201,6 +1201,7 @@ VDDubVideoProcessor::VideoWriteResult VDDubVideoProcessor::ProcessVideoFrame() {
 		pBuffer->mPixmap.format = bufferFormatEx.format;
 		pBuffer->mPixmap.info.colorSpaceMode = bufferFormatEx.colorSpaceMode;
 		pBuffer->mPixmap.info.colorRangeMode = bufferFormatEx.colorRangeMode;
+		pBuffer->mPixmap.info.fieldOrderMode = bufferFormatEx.fieldOrderMode;
 	}
 	if (!mpOutputBlitter && !mbPreview) {
 		FilterModPixmapInfo out_info = pBuffer->mPixmap.info;

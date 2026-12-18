@@ -29,7 +29,8 @@ enum {
 	// V8 (FilterMod): Extended IVDXInputFile interface
 	// V9 (FilterMod): Extended IVDXInputFile interface
 	// V10 (FilterMod): Extended IVDXInputFile interface
-	kVDXPlugin_InputDriverAPIVersion = 10
+	// V11 (FilterMod): experimental
+	kVDXPlugin_InputDriverAPIVersion = 11
 };
 
 /// Unsigned 32-bit fraction.

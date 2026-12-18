@@ -161,6 +161,7 @@ struct VDPixmapFormatEx {
 	sint32 format = 0;
 	vd2::ColorSpaceMode colorSpaceMode = vd2::kColorSpaceMode_None;
 	vd2::ColorRangeMode colorRangeMode = vd2::kColorRangeMode_None;
+	vd2::FieldOrderMode fieldOrderMode = vd2::kFieldOrderMode_None;
 
 	operator int() const { return format; }
 
@@ -172,19 +173,24 @@ struct VDPixmapFormatEx {
 		format = v.format;
 		colorSpaceMode = v.info.colorSpaceMode;
 		colorRangeMode = v.info.colorRangeMode;
+		fieldOrderMode = v.info.fieldOrderMode;
 	}
 	VDPixmapFormatEx(const VDPixmapFormatEx& v) {
 		format = v.format;
 		colorSpaceMode = v.colorSpaceMode;
 		colorRangeMode = v.colorRangeMode;
+		fieldOrderMode = v.fieldOrderMode;
 	}
 	bool fullEqual(const VDPixmapFormatEx& v) const {
-		return (format == v.format &&
-		colorSpaceMode == v.colorSpaceMode &&
-		colorRangeMode == v.colorRangeMode);
+		return     (format == v.format &&
+			colorSpaceMode == v.colorSpaceMode &&
+			colorRangeMode == v.colorRangeMode &&
+			fieldOrderMode == v.fieldOrderMode);
 	}
 	bool defaultMode() const {
-		return colorSpaceMode == vd2::kColorSpaceMode_None && colorRangeMode == vd2::kColorRangeMode_None;
+		return 
+			colorSpaceMode == vd2::kColorSpaceMode_None &&
+			colorRangeMode == vd2::kColorRangeMode_None;
 	}
 };
 

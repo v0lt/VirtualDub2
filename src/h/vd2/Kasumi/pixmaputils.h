@@ -57,6 +57,7 @@ inline VDPixmap VDPixmapFromLayout(const VDPixmapLayout& layout, void *p) {
 	px.format	= layout.format;
 	px.info.colorRangeMode = layout.formatEx.colorRangeMode;
 	px.info.colorSpaceMode = layout.formatEx.colorSpaceMode;
+	px.info.fieldOrderMode = layout.formatEx.fieldOrderMode;
 	px.w		= layout.w;
 	px.h		= layout.h;
 	px.palette	= layout.palette;

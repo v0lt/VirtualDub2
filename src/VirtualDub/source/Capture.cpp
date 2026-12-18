@@ -3544,8 +3544,9 @@ void VDCaptureData::createOutputBlitter(bool flush) {
 	if (driverLayout.format) {
 		VDPixmapFormatEx fmt = VDPixmapFormatCombineOpt(driverLayout.format,VDPixmapFormatNormalize(pxsrc.format));
 		FilterModPixmapInfo out_info;
-		out_info.colorRangeMode = fmt.colorRangeMode;
 		out_info.colorSpaceMode = fmt.colorSpaceMode;
+		out_info.colorRangeMode = fmt.colorRangeMode;
+		out_info.fieldOrderMode = fmt.fieldOrderMode;
 
 		VDSetPixmapInfoForBitmap(out_info, fmt);
 		if (mpVideoCompressor) {
@@ -3562,6 +3563,7 @@ void VDCaptureData::createOutputBlitter(bool flush) {
 			repack_buffer.format = fmt.format;
 			repack_buffer.info.colorSpaceMode = fmt.colorSpaceMode;
 			repack_buffer.info.colorRangeMode = fmt.colorRangeMode;
+			repack_buffer.info.fieldOrderMode = fmt.fieldOrderMode;
 			mpOutputBlitter = VDPixmapCreateBlitter(repack_buffer, pxsrc, extraDst);
 			delete extraDst;
 			mbDoConversion = true;
@@ -3570,8 +3572,9 @@ void VDCaptureData::createOutputBlitter(bool flush) {
 	} else if (vfwLayout.format) {
 		VDPixmapFormatEx fmt = VDPixmapFormatCombineOpt(vfwLayout.format,VDPixmapFormatNormalize(pxsrc.format));
 		FilterModPixmapInfo out_info;
-		out_info.colorRangeMode = fmt.colorRangeMode;
 		out_info.colorSpaceMode = fmt.colorSpaceMode;
+		out_info.colorRangeMode = fmt.colorRangeMode;
+		out_info.fieldOrderMode = fmt.fieldOrderMode;
 		bool useAlpha = true;
 
 		VDSetPixmapInfoForBitmap(out_info, fmt);
@@ -3595,6 +3598,7 @@ void VDCaptureData::createOutputBlitter(bool flush) {
 			repack_buffer.format = fmt.format;
 			repack_buffer.info.colorSpaceMode = fmt.colorSpaceMode;
 			repack_buffer.info.colorRangeMode = fmt.colorRangeMode;
+			repack_buffer.info.fieldOrderMode = fmt.fieldOrderMode;
 			mpOutputBlitter = VDPixmapCreateBlitter(repack_buffer, pxsrc, extraDst);
 			delete extraDst;
 			mbDoConversion = true;

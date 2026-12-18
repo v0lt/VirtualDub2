@@ -646,15 +646,17 @@ const VDPixmap& VDVideoSourcePlugin::getTargetFormat() {
 			mTargetFormat.info.copy_frame(info);
 			mTargetFormat.info.copy_ref(info);
 			mTargetFormat.info.copy_alpha(info);
-			format.colorRangeMode = info.colorRangeMode;
 			format.colorSpaceMode = info.colorSpaceMode;
+			format.colorRangeMode = info.colorRangeMode;
+			format.fieldOrderMode = info.fieldOrderMode;
 			//! todo: return struct size to grab further fields
 		}
 		mSourceFormat = format;
 		format = VDPixmapFormatCombineOpt(format,formatOpt);
 		mTargetFormat.format = format;
-		mTargetFormat.info.colorRangeMode = format.colorRangeMode;
 		mTargetFormat.info.colorSpaceMode = format.colorSpaceMode;
+		mTargetFormat.info.colorRangeMode = format.colorRangeMode;
+		mTargetFormat.info.fieldOrderMode = format.fieldOrderMode;
 		VDAdjustPixmapInfoForRange(mTargetFormat.info, mTargetFormat.format);
 	}
 

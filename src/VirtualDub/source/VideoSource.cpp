@@ -950,8 +950,9 @@ bool VideoSource::setTargetFormatVariant(VDPixmapFormatEx format, int variant) {
 
 	mTargetFormat = VDPixmapFromLayout(layout, mpFrameBuffer.get());
 	mTargetFormatVariant = variant;
-	mTargetFormat.info.colorRangeMode = format.colorRangeMode;
 	mTargetFormat.info.colorSpaceMode = format.colorSpaceMode;
+	mTargetFormat.info.colorRangeMode = format.colorRangeMode;
+	mTargetFormat.info.fieldOrderMode = format.fieldOrderMode;
 
 	if(format == nsVDPixmap::kPixFormat_Pal8) {
 		int maxBytes = getFormatLen();

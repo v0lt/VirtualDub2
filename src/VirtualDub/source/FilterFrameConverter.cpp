@@ -2,6 +2,7 @@
 //
 // Copyright (C) 1998-2009 Avery Lee
 // Copyright (C) 2015-2018 Anton Shekhovtsov
+// Copyright (C) 2026 v0lt
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
@@ -60,8 +61,9 @@ int VDFilterFrameConverter::AllocateNodes(int threads) {
 	IVDPixmapExtraGen* extraDst = 0;
 	if (mNormalize16) {
 		FilterModPixmapInfo out_info;
-		out_info.colorRangeMode = mLayout.formatEx.colorRangeMode;
 		out_info.colorSpaceMode = mLayout.formatEx.colorSpaceMode;
+		out_info.colorRangeMode = mLayout.formatEx.colorRangeMode;
+		out_info.fieldOrderMode = mLayout.formatEx.fieldOrderMode;
 		VDSetPixmapInfoForBitmap(out_info, mLayout.format);
 		extraDst = VDPixmapCreateNormalizer(mLayout.format, out_info);
 	}
