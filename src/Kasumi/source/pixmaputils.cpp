@@ -697,8 +697,18 @@ VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format)
 			s += "-709";
 			break;
 		}
+
 		if (format.colorRangeMode == vd2::kColorRangeMode_Full) {
 			s += "-FR";
+		}
+
+		switch (format.fieldOrderMode) {
+		case vd2::kFieldOrderMode_TFF:
+			s += "-TFF";
+			break;
+		case vd2::kFieldOrderMode_BFF:
+			s += "-BFF";
+			break;
 		}
 	}
 
@@ -721,6 +731,7 @@ VDStringA VDPixmapFormatPrintColor(VDPixmapFormatEx format)
 			s += "BT.709";
 			break;
 		}
+
 		if (format.colorRangeMode==vd2::kColorRangeMode_Full) {
 			if (!s.empty()) {
 				s += ", ";
