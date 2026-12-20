@@ -2,7 +2,7 @@
 //
 // Copyright (C) 2008 Avery Lee
 // Copyright (C) 2017-2018 Anton Shekhovtsov
-// Copyright (C) 2025 v0lt
+// Copyright (C) 2025-2026 v0lt
 //
 // SPDX-License-Identifier: Zlib
 //
@@ -38,7 +38,8 @@ void VDXVideoFilter::SetFilterModVersion(uint32 version) {
 
 ///////////////////////////////////////////////////////////////////////////
 
-vd2::VDXPixmapFormat VDXVideoFilter::ExtractBaseFormat(sint32 format) {
+vd2::VDXPixmapFormat VDXVideoFilter::ExtractBaseFormat(sint32 format)
+{
 	using namespace vd2;
 
 	switch (format) {
@@ -58,6 +59,18 @@ vd2::VDXPixmapFormat VDXVideoFilter::ExtractBaseFormat(sint32 format) {
 	case kPixFormat_YUV420_Planar_709_FR:
 	case kPixFormat_YUV420_Planar_FR:
 	case kPixFormat_YUV420_Planar_709:
+	case kPixFormat_YUV420i_Planar:
+	case kPixFormat_YUV420i_Planar_FR:
+	case kPixFormat_YUV420i_Planar_709:
+	case kPixFormat_YUV420i_Planar_709_FR:
+	case kPixFormat_YUV420it_Planar:
+	case kPixFormat_YUV420it_Planar_FR:
+	case kPixFormat_YUV420it_Planar_709:
+	case kPixFormat_YUV420it_Planar_709_FR:
+	case kPixFormat_YUV420ib_Planar:
+	case kPixFormat_YUV420ib_Planar_FR:
+	case kPixFormat_YUV420ib_Planar_709:
+	case kPixFormat_YUV420ib_Planar_709_FR:
 		return kPixFormat_YUV420_Planar;
 
 	case kPixFormat_YUV410_Planar_709_FR:
@@ -79,27 +92,13 @@ vd2::VDXPixmapFormat VDXVideoFilter::ExtractBaseFormat(sint32 format) {
 	case kPixFormat_YUV422_UYVY_FR:
 	case kPixFormat_YUV422_UYVY_709:
 		return kPixFormat_YUV422_UYVY;
-
-	case kPixFormat_YUV420i_Planar_FR:
-	case kPixFormat_YUV420i_Planar_709:
-	case kPixFormat_YUV420i_Planar_709_FR:
-		return kPixFormat_YUV420i_Planar;
-
-	case kPixFormat_YUV420it_Planar_FR:
-	case kPixFormat_YUV420it_Planar_709:
-	case kPixFormat_YUV420it_Planar_709_FR:
-		return kPixFormat_YUV420it_Planar;
-
-	case kPixFormat_YUV420ib_Planar_FR:
-	case kPixFormat_YUV420ib_Planar_709:
-	case kPixFormat_YUV420ib_Planar_709_FR:
-		return kPixFormat_YUV420ib_Planar;
 	}
 
 	return (vd2::VDXPixmapFormat)format;
 }
 
-vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(sint32 format) {
+vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(sint32 format)
+{
 	using namespace vd2;
 
 	switch (format) {
@@ -141,7 +140,8 @@ vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(sint32 format) {
 	return kColorSpaceMode_601;
 }
 
-vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(sint32 format) {
+vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(sint32 format)
+{
 	using namespace vd2;
 
 	switch (format) {
@@ -181,7 +181,32 @@ vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(sint32 format) {
 	return kColorRangeMode_Limited;
 }
 
-vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(const VDXFBitmap* bitmap) {
+vd2::FieldOrderMode VDXVideoFilter::ExtractFieldOrder(sint32 format)
+{
+	using namespace vd2;
+
+	switch (format) {
+	case kPixFormat_YUV420i_Planar:
+	case kPixFormat_YUV420i_Planar_FR:
+	case kPixFormat_YUV420i_Planar_709:
+	case kPixFormat_YUV420i_Planar_709_FR:
+	case kPixFormat_YUV420it_Planar:
+	case kPixFormat_YUV420it_Planar_FR:
+	case kPixFormat_YUV420it_Planar_709:
+	case kPixFormat_YUV420it_Planar_709_FR:
+		return kFieldOrderMode_TFF;
+	case kPixFormat_YUV420ib_Planar:
+	case kPixFormat_YUV420ib_Planar_FR:
+	case kPixFormat_YUV420ib_Planar_709:
+	case kPixFormat_YUV420ib_Planar_709_FR:
+		return kFieldOrderMode_BFF;
+	}
+
+	return kFieldOrderMode_Progressive;
+}
+
+vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(const VDXFBitmap* bitmap)
+{
 	if (fma && fma->fmpixmap) {
 		FilterModPixmapInfo* info = fma->fmpixmap->GetPixmapInfo(bitmap->mpPixmap);
 		if (info->colorSpaceMode!=vd2::kColorSpaceMode_None) return info->colorSpaceMode;
@@ -190,7 +215,8 @@ vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(const VDXFBitmap* bitmap) 
 	return ExtractColorSpace(bitmap->mpPixmapLayout->format);
 }
 
-vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(const VDXFBitmap* bitmap) {
+vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(const VDXFBitmap* bitmap)
+{
 	if (fma && fma->fmpixmap) {
 		FilterModPixmapInfo* info = fma->fmpixmap->GetPixmapInfo(bitmap->mpPixmap);
 		if (info->colorRangeMode!=vd2::kColorRangeMode_None) return info->colorRangeMode;
@@ -199,7 +225,16 @@ vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(const VDXFBitmap* bitmap) 
 	return ExtractColorRange(bitmap->mpPixmapLayout->format);
 }
 
-int VDXVideoFilter::ExtractWidth2(sint32 format, sint32 w) {
+vd2::FieldOrderMode VDXVideoFilter::ExtractFieldOrder(const VDXFBitmap* bitmap)
+{
+	if (fma && fma->fmpixmap) {
+		FilterModPixmapInfo* info = fma->fmpixmap->GetPixmapInfo(bitmap->mpPixmap);
+		if (info->colorRangeMode != vd2::kColorRangeMode_None) return info->fieldOrderMode;
+	}
+}
+
+int VDXVideoFilter::ExtractWidth2(sint32 format, sint32 w)
+{
 	using namespace vd2;
 
 	switch (ExtractBaseFormat(format)) {
@@ -216,9 +251,6 @@ int VDXVideoFilter::ExtractWidth2(sint32 format, sint32 w) {
 	case kPixFormat_YUV420_Planar:
 	case kPixFormat_YUV420_Alpha_Planar:
 	case kPixFormat_YUV420_NV12:
-	case kPixFormat_YUV420i_Planar:
-	case kPixFormat_YUV420it_Planar:
-	case kPixFormat_YUV420ib_Planar:
 	case kPixFormat_YUV420_P010:
 	case kPixFormat_YUV420_P016:
 	case kPixFormat_YUV420_Planar16:
@@ -228,16 +260,14 @@ int VDXVideoFilter::ExtractWidth2(sint32 format, sint32 w) {
 	return w;
 }
 
-int VDXVideoFilter::ExtractHeight2(sint32 format, sint32 w) {
+int VDXVideoFilter::ExtractHeight2(sint32 format, sint32 w)
+{
 	using namespace vd2;
 
 	switch (ExtractBaseFormat(format)) {
 	case kPixFormat_YUV420_Planar:
 	case kPixFormat_YUV420_Alpha_Planar:
 	case kPixFormat_YUV420_NV12:
-	case kPixFormat_YUV420i_Planar:
-	case kPixFormat_YUV420it_Planar:
-	case kPixFormat_YUV420ib_Planar:
 	case kPixFormat_YUV420_P010:
 	case kPixFormat_YUV420_P016:
 	case kPixFormat_YUV420_Planar16:

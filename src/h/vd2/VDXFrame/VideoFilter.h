@@ -2,7 +2,7 @@
 //
 // Copyright (C) 2008 Avery Lee
 // Copyright (C) 2016-2018 Anton Shekhovtsov
-// Copyright (C) 2024 v0lt
+// Copyright (C) 2024-2026 v0lt
 //
 // SPDX-License-Identifier: Zlib
 //
@@ -107,9 +107,11 @@ public:
 	// extract details from legacy pixmap or from extended pixmap, based on what is available
 	vd2::ColorSpaceMode ExtractColorSpace(const VDXFBitmap* bitmap);
 	vd2::ColorRangeMode ExtractColorRange(const VDXFBitmap* bitmap);
+	vd2::FieldOrderMode ExtractFieldOrder(const VDXFBitmap* bitmap);
 
 	vd2::ColorSpaceMode ExtractColorSpace(sint32 format);
 	vd2::ColorRangeMode ExtractColorRange(sint32 format);
+	vd2::FieldOrderMode ExtractFieldOrder(sint32 format);
 
 	int ExtractWidth2(sint32 format, sint32 w);
 	int ExtractHeight2(sint32 format, sint32 h);
