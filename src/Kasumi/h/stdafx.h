@@ -6,6 +6,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 
+#define VD2_ENABLE_SPECIFIC_FORMATS
+
 #include <vd2/system/vdtypes.h>
 #include <vd2/Kasumi/pixmap.h>
 #include <uberblit.h>

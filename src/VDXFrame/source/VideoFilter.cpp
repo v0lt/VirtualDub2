@@ -42,6 +42,7 @@ vd2::VDXPixmapFormat VDXVideoFilter::ExtractBaseFormat(sint32 format)
 {
 	using namespace vd2;
 
+#ifdef VD2_ENABLE_SPECIFIC_FORMATS
 	switch (format) {
 	case kPixFormat_Y8_FR:
 		return kPixFormat_Y8;
@@ -93,6 +94,7 @@ vd2::VDXPixmapFormat VDXVideoFilter::ExtractBaseFormat(sint32 format)
 	case kPixFormat_YUV422_UYVY_709:
 		return kPixFormat_YUV422_UYVY;
 	}
+#endif
 
 	return (vd2::VDXPixmapFormat)format;
 }
@@ -107,11 +109,12 @@ vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(sint32 format)
 	case kPixFormat_RGB888:
 	case kPixFormat_XRGB8888:
 	case kPixFormat_XRGB64:
+	case kPixFormat_Y8:
+	case kPixFormat_Y16:
 		return kColorSpaceMode_None;
 
-	case kPixFormat_Y8:
+#ifdef VD2_ENABLE_SPECIFIC_FORMATS
 	case kPixFormat_Y8_FR:
-	case kPixFormat_Y16:
 		return kColorSpaceMode_None;
 
 	case kPixFormat_YUV444_Planar_709_FR:
@@ -135,6 +138,7 @@ vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(sint32 format)
 	case kPixFormat_YUV420ib_Planar_709:
 	case kPixFormat_YUV420ib_Planar_709_FR:
 		return kColorSpaceMode_709;
+#endif
 	}
 
 	return kColorSpaceMode_601;
@@ -152,9 +156,8 @@ vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(sint32 format)
 	case kPixFormat_XRGB64:
 		return kColorRangeMode_None;
 
+#ifdef VD2_ENABLE_SPECIFIC_FORMATS
 	case kPixFormat_Y8_FR:
-		return kColorRangeMode_Full;
-
 	case kPixFormat_YUV444_Planar_709_FR:
 	case kPixFormat_YUV444_Planar_FR:
 	case kPixFormat_YUV422_Planar_709_FR:
@@ -176,6 +179,7 @@ vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(sint32 format)
 	case kPixFormat_YUV420ib_Planar_FR:
 	case kPixFormat_YUV420ib_Planar_709_FR:
 		return kColorRangeMode_Full;
+#endif
 	}
 
 	return kColorRangeMode_Limited;
@@ -185,6 +189,7 @@ vd2::FieldOrderMode VDXVideoFilter::ExtractFieldOrder(sint32 format)
 {
 	using namespace vd2;
 
+#ifdef VD2_ENABLE_SPECIFIC_FORMATS
 	switch (format) {
 	case kPixFormat_YUV420i_Planar:
 	case kPixFormat_YUV420i_Planar_FR:
@@ -201,6 +206,7 @@ vd2::FieldOrderMode VDXVideoFilter::ExtractFieldOrder(sint32 format)
 	case kPixFormat_YUV420ib_Planar_709_FR:
 		return kFieldOrderMode_BFF;
 	}
+#endif
 
 	return kFieldOrderMode_Progressive;
 }
