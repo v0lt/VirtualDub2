@@ -209,7 +209,9 @@ vd2::ColorSpaceMode VDXVideoFilter::ExtractColorSpace(const VDXFBitmap* bitmap)
 {
 	if (fma && fma->fmpixmap) {
 		FilterModPixmapInfo* info = fma->fmpixmap->GetPixmapInfo(bitmap->mpPixmap);
-		if (info->colorSpaceMode!=vd2::kColorSpaceMode_None) return info->colorSpaceMode;
+		if (info->colorSpaceMode != vd2::kColorSpaceMode_None) {
+			return info->colorSpaceMode;
+		}
 	}
 
 	return ExtractColorSpace(bitmap->mpPixmapLayout->format);
@@ -219,7 +221,9 @@ vd2::ColorRangeMode VDXVideoFilter::ExtractColorRange(const VDXFBitmap* bitmap)
 {
 	if (fma && fma->fmpixmap) {
 		FilterModPixmapInfo* info = fma->fmpixmap->GetPixmapInfo(bitmap->mpPixmap);
-		if (info->colorRangeMode!=vd2::kColorRangeMode_None) return info->colorRangeMode;
+		if (info->colorRangeMode != vd2::kColorRangeMode_None) {
+			return info->colorRangeMode;
+		}
 	}
 
 	return ExtractColorRange(bitmap->mpPixmapLayout->format);
@@ -229,8 +233,12 @@ vd2::FieldOrderMode VDXVideoFilter::ExtractFieldOrder(const VDXFBitmap* bitmap)
 {
 	if (fma && fma->fmpixmap) {
 		FilterModPixmapInfo* info = fma->fmpixmap->GetPixmapInfo(bitmap->mpPixmap);
-		if (info->colorRangeMode != vd2::kColorRangeMode_None) return info->fieldOrderMode;
+		if (info->colorRangeMode != vd2::kColorRangeMode_None) {
+			return info->fieldOrderMode;
+		}
 	}
+
+	return ExtractFieldOrder(bitmap->mpPixmapLayout->format);
 }
 
 int VDXVideoFilter::ExtractWidth2(sint32 format, sint32 w)
