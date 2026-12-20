@@ -676,8 +676,11 @@ VDPixmapFormatEx VDPixmapFormatCombine(VDPixmapFormatEx format) {
 	return r;
 }
 
-VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format) {
-	if (format==0) return VDStringA("(?)");
+VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format)
+{
+	if (format == 0) {
+		return VDStringA("(?)");
+	}
 
 	int type = VDPixmapFormatMatrixType(format);
 
@@ -686,22 +689,44 @@ VDStringA VDPixmapFormatPrintSpec(VDPixmapFormatEx format) {
 	VDStringA s(info.name);
 
 	if (type==1 || type==2) {
-		if (format.colorSpaceMode==vd2::kColorSpaceMode_709) s += "-709";
-		if (format.colorRangeMode==vd2::kColorRangeMode_Full) s += "-FR";
+		switch (format.colorSpaceMode) {
+		case vd2::kColorSpaceMode_601:
+			s += "-601";
+			break;
+		case vd2::kColorSpaceMode_709:
+			s += "-709";
+			break;
+		}
+		if (format.colorRangeMode == vd2::kColorRangeMode_Full) {
+			s += "-FR";
+		}
 	}
 
 	return s;
 }
 
-VDStringA VDPixmapFormatPrintColor(VDPixmapFormatEx format) {
+VDStringA VDPixmapFormatPrintColor(VDPixmapFormatEx format)
+{
 	int type = VDPixmapFormatMatrixType(format);
 
 	format = VDPixmapFormatNormalize(format);
 	VDStringA s;
 
 	if (type==1 || type==2) {
-		if (format.colorSpaceMode==vd2::kColorSpaceMode_709) s += "Rec. 709";
-		if (format.colorRangeMode==vd2::kColorRangeMode_Full) { if(!s.empty()) s += ", "; s += "Full range"; }
+		switch (format.colorSpaceMode) {
+		case vd2::kColorSpaceMode_601:
+			s += "BT.601";
+			break;
+		case vd2::kColorSpaceMode_709:
+			s += "BT.709";
+			break;
+		}
+		if (format.colorRangeMode==vd2::kColorRangeMode_Full) {
+			if (!s.empty()) {
+				s += ", ";
+			}
+			s += "Full range";
+		}
 	}
 
 	return s;
