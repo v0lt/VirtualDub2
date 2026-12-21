@@ -114,7 +114,7 @@ bool VDPixmapFormatGray(sint32 format);
 int VDPixmapFormatMatrixType(sint32 format);
 int VDPixmapFormatDifference(VDPixmapFormatEx src, VDPixmapFormatEx dst);
 int VDPixmapFormatGroup(int src);
-VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format);
+VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format);
 VDPixmapFormatEx VDPixmapFormatCombine(const VDPixmapFormatEx format);
 VDPixmapFormatEx VDPixmapFormatNormalizeOpt(VDPixmapFormatEx format);
 VDPixmapFormatEx VDPixmapFormatCombineOpt(VDPixmapFormatEx format, VDPixmapFormatEx opt);

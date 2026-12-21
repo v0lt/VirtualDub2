@@ -321,7 +321,7 @@ int VDPixmapFormatDifference(VDPixmapFormatEx src, VDPixmapFormatEx dst) {
 
 // derive base format if possible,
 // and expand mode flags
-VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
+VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 	using namespace nsVDPixmap;
 	VDPixmapFormatEx r = format;
 
@@ -504,6 +504,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
 	case kPixFormat_YUV420ib_Planar:
 		r.colorRangeMode = vd2::kColorRangeMode_Limited;
 		r.colorSpaceMode = vd2::kColorSpaceMode_601;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 
 	case kPixFormat_YUV420i_Planar_FR:
@@ -511,6 +512,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
 	case kPixFormat_YUV420ib_Planar_FR:
 		r.colorRangeMode = vd2::kColorRangeMode_Full;
 		r.colorSpaceMode = vd2::kColorSpaceMode_601;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_FR) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 
 	case kPixFormat_YUV420i_Planar_709:
@@ -518,6 +520,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
 	case kPixFormat_YUV420ib_Planar_709:
 		r.colorRangeMode = vd2::kColorRangeMode_Limited;
 		r.colorSpaceMode = vd2::kColorSpaceMode_709;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_709) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 
 	case kPixFormat_YUV420i_Planar_709_FR:
@@ -525,29 +528,9 @@ VDPixmapFormatEx VDPixmapFormatNormalize(VDPixmapFormatEx format) {
 	case kPixFormat_YUV420ib_Planar_709_FR:
 		r.colorRangeMode = vd2::kColorRangeMode_Full;
 		r.colorSpaceMode = vd2::kColorSpaceMode_709;
+		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_709_FR) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
 		break;
 	}
-
-	switch (format) {
-	case kPixFormat_YUV420i_Planar_FR:
-	case kPixFormat_YUV420i_Planar_709:
-	case kPixFormat_YUV420i_Planar_709_FR:
-		r.format = kPixFormat_YUV420i_Planar;
-		break;
-
-	case kPixFormat_YUV420it_Planar_FR:
-	case kPixFormat_YUV420it_Planar_709:
-	case kPixFormat_YUV420it_Planar_709_FR:
-		r.format = kPixFormat_YUV420it_Planar;
-		break;
-
-	case kPixFormat_YUV420ib_Planar_FR:
-	case kPixFormat_YUV420ib_Planar_709:
-	case kPixFormat_YUV420ib_Planar_709_FR:
-		r.format = kPixFormat_YUV420ib_Planar;
-		break;
-	}
-
 
 	if (format.colorSpaceMode) r.colorSpaceMode = format.colorSpaceMode;
 	if (format.colorRangeMode) r.colorRangeMode = format.colorRangeMode;
