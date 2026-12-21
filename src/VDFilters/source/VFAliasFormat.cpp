@@ -21,7 +21,7 @@ struct VDVFilterAliasFormatConfig {
 	ColorSpaceMode mColorSpaceMode = kColorSpaceMode_None;
 	ColorRangeMode mColorRangeMode = kColorRangeMode_None;
 	int alphaMode = -1;
-	int scanMode = -1;
+	FieldOrderMode mFieldOrderMode = kFieldOrderMode_None;
 };
 
 class VDVFilterAliasFormat;
@@ -89,12 +89,18 @@ void VDVFilterAliasFormatConfigDialog::OnDataExchange(bool write)
 		else if (IsButtonChecked(IDC_ALPHA_OPACITY))
 			mConfig.alphaMode = FilterModPixmapInfo::kAlphaOpacity;
 
-		if (IsButtonChecked(IDC_SCAN_NONE))
-			mConfig.scanMode = -1;
-		else if (IsButtonChecked(IDC_SCAN_PROGRESSIVE))
-			mConfig.scanMode = 0;
-		else if (IsButtonChecked(IDC_SCAN_INTERLACED))
-			mConfig.scanMode = 1;
+		if (IsButtonChecked(IDC_SCAN_NONE)) {
+			mConfig.mFieldOrderMode = kFieldOrderMode_None;
+		}
+		else if (IsButtonChecked(IDC_SCAN_PROGRESSIVE)) {
+			mConfig.mFieldOrderMode = kFieldOrderMode_Progressive;
+		}
+		else if (IsButtonChecked(IDC_SCAN_INTERLACED_TFF)) {
+			mConfig.mFieldOrderMode = kFieldOrderMode_TFF;
+		}
+		else if (IsButtonChecked(IDC_SCAN_INTERLACED_BFF)) {
+			mConfig.mFieldOrderMode = kFieldOrderMode_BFF;
+		}
 	}
 	else {
 		CheckButton(IDC_CS_NONE, mConfig.mColorSpaceMode == kColorSpaceMode_None);
@@ -111,9 +117,10 @@ void VDVFilterAliasFormatConfigDialog::OnDataExchange(bool write)
 		CheckButton(IDC_ALPHA_OPACITY_PM, mConfig.alphaMode == FilterModPixmapInfo::kAlphaOpacity_pm);
 		CheckButton(IDC_ALPHA_OPACITY, mConfig.alphaMode == FilterModPixmapInfo::kAlphaOpacity);
 
-		CheckButton(IDC_SCAN_NONE, mConfig.scanMode ==-1);
-		CheckButton(IDC_SCAN_PROGRESSIVE, mConfig.scanMode == 0);
-		CheckButton(IDC_SCAN_INTERLACED, mConfig.scanMode == 1);
+		CheckButton(IDC_SCAN_NONE,           mConfig.mFieldOrderMode == kFieldOrderMode_None);
+		CheckButton(IDC_SCAN_PROGRESSIVE,    mConfig.mFieldOrderMode == kFieldOrderMode_Progressive);
+		CheckButton(IDC_SCAN_INTERLACED_TFF, mConfig.mFieldOrderMode == kFieldOrderMode_TFF);
+		CheckButton(IDC_SCAN_INTERLACED_BFF, mConfig.mFieldOrderMode == kFieldOrderMode_BFF);
 	}
 }
 
@@ -129,7 +136,8 @@ bool VDVFilterAliasFormatConfigDialog::OnCommand(uint32 id, uint32 extcode)
 			case IDC_CR_FULL:
 			case IDC_SCAN_NONE:
 			case IDC_SCAN_PROGRESSIVE:
-			case IDC_SCAN_INTERLACED:
+			case IDC_SCAN_INTERLACED_TFF:
+			case IDC_SCAN_INTERLACED_BFF:
 				OnDataExchange(true);
 				redo();
 				return TRUE;
@@ -179,55 +187,23 @@ uint32 VDVFilterAliasFormat::GetParams()
 	using namespace nsVDXPixmap;
 
 	VDXPixmapLayout& dstl = *fa->dst.mpPixmapLayout;
-	int matrix_type = VDPixmapFormatMatrixType(dstl.format);
+	const int matrix_type = VDPixmapFormatMatrixType(dstl.format);
 
-	if(mConfig.mColorRangeMode || mConfig.mColorSpaceMode) {
+	if(mConfig.mColorRangeMode || mConfig.mColorSpaceMode || mConfig.mFieldOrderMode) {
 		if (matrix_type==2) {
 			VDPixmapFormatEx format = dstl.format;
 			format.colorSpaceMode = mConfig.mColorSpaceMode;
 			format.colorRangeMode = mConfig.mColorRangeMode;
+			format.fieldOrderMode = mConfig.mFieldOrderMode;
 			dstl.format = VDPixmapFormatCombine(format);
 		}
-
-		if (matrix_type==1) {
+		else if (matrix_type==1) {
 			if (fma && fma->fmpixmap) {
 				FilterModPixmapInfo* dst_info = fma->fmpixmap->GetPixmapInfo(fa->dst.mpPixmap);
 				if (mConfig.mColorSpaceMode) dst_info->colorSpaceMode = mConfig.mColorSpaceMode;
 				if (mConfig.mColorRangeMode) dst_info->colorRangeMode = mConfig.mColorRangeMode;
+				if (mConfig.mFieldOrderMode) dst_info->fieldOrderMode = mConfig.mFieldOrderMode;
 			}
-		}
-	}
-
-	if (mConfig.scanMode == 0) { // progressive
-		switch (dstl.format) {
-		case kPixFormat_YUV420i_Planar:
-		case kPixFormat_YUV420it_Planar:
-		case kPixFormat_YUV420ib_Planar:
-			dstl.format = kPixFormat_YUV420_Planar;
-			break;
-		case kPixFormat_YUV420i_Planar_FR:
-		case kPixFormat_YUV420it_Planar_FR:
-		case kPixFormat_YUV420ib_Planar_FR:
-			dstl.format = kPixFormat_YUV420_Planar_FR;
-			break;
-		case kPixFormat_YUV420i_Planar_709:
-		case kPixFormat_YUV420it_Planar_709:
-		case kPixFormat_YUV420ib_Planar_709:
-			dstl.format = kPixFormat_YUV420_Planar_709;
-			break;
-		case kPixFormat_YUV420i_Planar_709_FR:
-		case kPixFormat_YUV420it_Planar_709_FR:
-		case kPixFormat_YUV420ib_Planar_709_FR:
-			dstl.format = kPixFormat_YUV420_Planar_709_FR;
-			break;
-		}
-	}
-	else if (mConfig.scanMode == 1) { // interlaced
-		switch (dstl.format) {
-		case kPixFormat_YUV420_Planar:        dstl.format = kPixFormat_YUV420i_Planar;        break;
-		case kPixFormat_YUV420_Planar_FR:     dstl.format = kPixFormat_YUV420i_Planar_FR;     break;
-		case kPixFormat_YUV420_Planar_709:    dstl.format = kPixFormat_YUV420i_Planar_709;    break;
-		case kPixFormat_YUV420_Planar_709_FR: dstl.format = kPixFormat_YUV420i_Planar_709_FR; break;
 		}
 	}
 
@@ -296,23 +272,25 @@ void VDVFilterAliasFormat::GetSettingString(char *buf, int maxlen)
 		"straight alpha",
 	};
 	static const char* kScanMode[] = {
+		"same",
 		"progressive",
-		"interlaced",
+		"interlaced tff",
+		"interlaced bff",
 	};
 
 	SafePrintf(buf, maxlen, " (%s, %s, %s, %s)",
 		kColorMode[mConfig.mColorSpaceMode],
 		kRangeMode[mConfig.mColorRangeMode],
 		mConfig.alphaMode == -1 ? "same" : kAlphaMode[mConfig.alphaMode],
-		mConfig.scanMode == -1 ? "same" : kScanMode[mConfig.scanMode]
+		kScanMode[mConfig.mFieldOrderMode]
 	);
 }
 
 void VDVFilterAliasFormat::GetScriptString(char *buf, int maxlen)
 {
-	if (mConfig.scanMode != -1) {
+	if (mConfig.mFieldOrderMode != kFieldOrderMode_None) {
 		SafePrintf(buf, maxlen, "Config(%d, %d, %d, %d)",
-			mConfig.mColorSpaceMode, mConfig.mColorRangeMode, mConfig.alphaMode, mConfig.scanMode);
+			mConfig.mColorSpaceMode, mConfig.mColorRangeMode, mConfig.alphaMode, mConfig.mFieldOrderMode);
 	}
 	else if (mConfig.alphaMode != -1) {
 		SafePrintf(buf, maxlen, "Config(%d, %d, %d)",
@@ -339,14 +317,14 @@ void VDVFilterAliasFormat::ScriptConfig(IVDXScriptInterpreter *isi, const VDXScr
 	if (alphaMode < -1 || alphaMode > FilterModPixmapInfo::kAlphaOpacity) {
 		isi->ScriptError(VDXScriptError::FCALL_OUT_OF_RANGE);
 	}
-	if (scanMode < -1 || scanMode > 1) {
+	if (scanMode < 0 || scanMode > kFieldOrderModeCount) {
 		isi->ScriptError(VDXScriptError::FCALL_OUT_OF_RANGE);
 	}
 
 	mConfig.mColorSpaceMode = (ColorSpaceMode)colorMode;
 	mConfig.mColorRangeMode = (ColorRangeMode)levelMode;
-	mConfig.alphaMode = alphaMode;
-	mConfig.scanMode  = scanMode;
+	mConfig.alphaMode       = alphaMode;
+	mConfig.mFieldOrderMode = (FieldOrderMode)scanMode;
 }
 
 VDXVF_BEGIN_SCRIPT_METHODS(VDVFilterAliasFormat)

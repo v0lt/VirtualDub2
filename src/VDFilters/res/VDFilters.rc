@@ -10,8 +10,7 @@
 #include "winresrc.h"
 #ifndef IDC_STATIC
 #define IDC_STATIC (-1)
-#endif
-/////////////////////////////////////////////////////////////////////////////
+#endif/////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
@@ -53,7 +52,7 @@ END
 // Dialog
 //
 
-IDD_FILTER_ALIASFORMAT DIALOGEX 0, 0, 214, 200
+IDD_FILTER_ALIASFORMAT DIALOGEX 0, 0, 214, 210
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Filter: alias format"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
@@ -72,13 +71,14 @@ BEGIN
     CONTROL         "Mask",IDC_ALPHA_MASK,"Button",BS_AUTORADIOBUTTON,76,103,32,10
     CONTROL         "Opacity, premultiplied",IDC_ALPHA_OPACITY_PM,"Button",BS_AUTORADIOBUTTON,76,113,85,10
     CONTROL         "Opacity, independent",IDC_ALPHA_OPACITY,"Button",BS_AUTORADIOBUTTON,76,123,85,10
-    LTEXT           "Scan type\r\n(for YUV 4:2:0 only)",IDC_STATIC,7,141,69,20
+    LTEXT           "Scan type",IDC_STATIC,7,141,69,10, SS_CENTERIMAGE
     CONTROL         "No change",IDC_SCAN_NONE,"Button",BS_AUTORADIOBUTTON,76,141,50,10
     CONTROL         "Progressive",IDC_SCAN_PROGRESSIVE,"Button",BS_AUTORADIOBUTTON,76,151,61,10
-    CONTROL         "Interlaced",IDC_SCAN_INTERLACED,"Button",BS_AUTORADIOBUTTON,76,161,61,10
-    PUSHBUTTON      "Show preview",IDC_PREVIEW,7,179,50,14
-    DEFPUSHBUTTON   "OK",IDOK,104,179,50,14
-    PUSHBUTTON      "Cancel",IDCANCEL,157,179,50,14
+    CONTROL         "Interlaced TFF",IDC_SCAN_INTERLACED_TFF,"Button",BS_AUTORADIOBUTTON,76,161,61,10
+    CONTROL         "Interlaced BFF",IDC_SCAN_INTERLACED_BFF,"Button",BS_AUTORADIOBUTTON,76,171,61,10
+    PUSHBUTTON      "Show preview",IDC_PREVIEW,7,189,50,14
+    DEFPUSHBUTTON   "OK",IDOK,104,189,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,157,189,50,14
 END
 
 IDD_FILTER_ROTATE DIALOG 0, 0, 122, 81
@@ -892,7 +892,6 @@ END
 //
 // Generated from the TEXTINCLUDE 3 resource.
 //
-
-/////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
