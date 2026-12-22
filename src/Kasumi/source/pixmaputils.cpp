@@ -502,6 +502,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 	case kPixFormat_YUV420i_Planar:
 	case kPixFormat_YUV420it_Planar:
 	case kPixFormat_YUV420ib_Planar:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Limited;
 		r.colorSpaceMode = vd2::kColorSpaceMode_601;
 		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
@@ -510,6 +511,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 	case kPixFormat_YUV420i_Planar_FR:
 	case kPixFormat_YUV420it_Planar_FR:
 	case kPixFormat_YUV420ib_Planar_FR:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Full;
 		r.colorSpaceMode = vd2::kColorSpaceMode_601;
 		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_FR) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
@@ -518,6 +520,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 	case kPixFormat_YUV420i_Planar_709:
 	case kPixFormat_YUV420it_Planar_709:
 	case kPixFormat_YUV420ib_Planar_709:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Limited;
 		r.colorSpaceMode = vd2::kColorSpaceMode_709;
 		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_709) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
@@ -526,6 +529,7 @@ VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 	case kPixFormat_YUV420i_Planar_709_FR:
 	case kPixFormat_YUV420it_Planar_709_FR:
 	case kPixFormat_YUV420ib_Planar_709_FR:
+		r.format = kPixFormat_YUV420_Planar;
 		r.colorRangeMode = vd2::kColorRangeMode_Full;
 		r.colorSpaceMode = vd2::kColorSpaceMode_709;
 		r.fieldOrderMode = (format == kPixFormat_YUV420ib_Planar_709_FR) ? vd2::kFieldOrderMode_BFF : vd2::kFieldOrderMode_TFF;
