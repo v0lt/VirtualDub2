@@ -109,7 +109,7 @@ extern VDPixmapFormatInfo g_vdPixmapFormats[] = {
      /* B48R */                   { "b48r",           false,  1, 1,  0,  0,  6, 0, 0, 0, 0,   0, 0 },
 };
 
-bool VDPixmapFormatHasAlpha(sint32 format) {
+bool VDPixmapFormatHasAlpha(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_XRGB8888:
@@ -130,7 +130,7 @@ bool VDPixmapFormatHasAlpha(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatHasAlphaPlane(sint32 format) {
+bool VDPixmapFormatHasAlphaPlane(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_RGBA_Planar:
@@ -147,7 +147,7 @@ bool VDPixmapFormatHasAlphaPlane(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatHasRGBPlane(sint32 format) {
+bool VDPixmapFormatHasRGBPlane(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_RGB_Planar:
@@ -161,7 +161,7 @@ bool VDPixmapFormatHasRGBPlane(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatHasYUV16(sint32 format) {
+bool VDPixmapFormatHasYUV16(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_YUV444_Planar16:
@@ -181,7 +181,7 @@ bool VDPixmapFormatHasYUV16(sint32 format) {
 	return false;
 }
 
-bool VDPixmapFormatGray(sint32 format) {
+bool VDPixmapFormatGray(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (format) {
 	case kPixFormat_Y8:
@@ -218,7 +218,7 @@ VDPixmap VDPixmap::copy(const VDXPixmap& a)
 	return b;
 }
 
-int VDPixmapFormatMatrixType(sint32 format) {
+int VDPixmapFormatMatrixType(const sint32 format) {
 	using namespace nsVDPixmap;
 	switch (VDPixmapFormatNormalize(format)) {
 	case kPixFormat_Y16:
@@ -544,14 +544,14 @@ VDPixmapFormatEx VDPixmapFormatNormalize(const VDPixmapFormatEx format) {
 }
 
 // expand only special combined formats
-VDPixmapFormatEx VDPixmapFormatNormalizeOpt(VDPixmapFormatEx format) {
+VDPixmapFormatEx VDPixmapFormatNormalizeOpt(const VDPixmapFormatEx format) {
 	VDPixmapFormatEx r = VDPixmapFormatNormalize(format);
 	if (r==format) return format;
 	return r;
 }
 
 // apply matrix tweaks and combine
-VDPixmapFormatEx VDPixmapFormatCombineOpt(VDPixmapFormatEx format, VDPixmapFormatEx opt) {
+VDPixmapFormatEx VDPixmapFormatCombineOpt(const VDPixmapFormatEx format, const VDPixmapFormatEx opt) {
 	int opt_type = VDPixmapFormatMatrixType(opt);
 	if (opt.format==0 || opt_type==1 || opt_type==2) {
 		VDPixmapFormatEx r = VDPixmapFormatNormalize(format);
