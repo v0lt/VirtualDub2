@@ -40,80 +40,6 @@ namespace {
 		return r;
 	}
 
-#ifdef VD_CPU_X86
-	#pragma warning(disable: 4799)	// warning C4799: function '`anonymous namespace'::ComputeScanLineImprovement_XRGB8888_MMX' has no EMMS instruction
-
-	void __declspec(naked) ComputeScanLineImprovement_X8R8G8B8_MMX(const void *src1, const void *src2, ptrdiff_t pitch, uint32 w, sint64 *var, sint64 *varshift) {
-		__asm {
-			push		ebx
-
-			mov			eax,[esp+8]
-			mov			ecx,[esp+16]
-			mov			edx,[esp+12]
-			mov			ebx,[esp+20]
-
-			pxor		mm5,mm5
-			pxor		mm6,mm6
-	xloop:
-			movd		mm0,[eax]
-			pxor		mm7,mm7
-
-			movd		mm1,[eax+ecx*2]
-			punpcklbw	mm0,mm7			;mm0 = pA
-
-			movd		mm2,[eax+ecx]
-			punpcklbw	mm1,mm7			;mm1 = pC
-
-			movd		mm3,[edx+ecx]
-			punpcklbw	mm2,mm7			;mm2 = pB
-
-			punpcklbw	mm3,mm7			;mm3 = pE
-			paddw		mm0,mm1			;mm0 = pA + pC
-
-			paddw		mm3,mm3			;mm3 = 2*pE
-			paddw		mm2,mm2			;mm2 = 2*pB
-
-			psubw		mm3,mm0			;mm3 = 2*pE - (pA + pC)
-			psubw		mm0,mm2			;mm0 = pA + pC - 2*pB
-
-			psllq		mm3,16
-			add			eax,4
-
-			pmaddwd		mm3,mm3			;mm3 = sq(pA + pC - 2*pE)	[mm5 mm3 ---]
-			psllq		mm0,16
-
-			pmaddwd		mm0,mm0			;mm0 = sq(pA + pC - 2*pB)	[mm0 mm5 mm3]
-			add			edx,4
-
-			paddd		mm5,mm3
-			dec			ebx
-
-			paddd		mm6,mm0
-			jne			xloop
-
-			movq		mm0, mm6
-			psrlq		mm0, 32
-			movq		mm1, mm5
-			psrlq		mm1, 32
-			paddd		mm0, mm6
-			movd		eax, mm0
-			paddd		mm1, mm5
-			movd		edx, mm1
-
-			mov			ecx, [esp+24]
-			add			dword ptr [ecx], eax
-			adc			dword ptr [ecx+4], 0
-
-			mov			ecx, [esp+28]
-			add			dword ptr [ecx], edx
-			adc			dword ptr [ecx+4], 0
-
-			pop			ebx
-			ret
-		}
-	}
-#endif
-
 #if defined(VD_CPU_X86) || defined(VD_CPU_AMD64)
 	IVTCScore ComputeScanImprovement_X8R8G8B8_SSE2(const void *src1, const void *src2, ptrdiff_t srcpitch, uint32 w, uint32 h) {
 		IVTCScore score = {0};
@@ -196,29 +122,12 @@ namespace {
 	}
 #endif
 
-	IVTCScore ComputeScanImprovement_XRGB8888(const void *src1, const void *src2, ptrdiff_t srcpitch, uint32 w, uint32 h) {
+	IVTCScore ComputeScanImprovement_XRGB8888(const void *src1, const void *src2, ptrdiff_t srcpitch, uint32 w, uint32 h)
+	{
 		IVTCScore score = {0};
 
-#if defined(VD_CPU_X86) || defined(VD_CPU_AMD64)
 		if (SSE2_enabled)
 			return ComputeScanImprovement_X8R8G8B8_SSE2(src1, src2, srcpitch, w, h);
-#endif
-
-#ifdef VD_CPU_X86
-		if (MMX_enabled) {
-			int phase = 0;
-			do {
-				ComputeScanLineImprovement_X8R8G8B8_MMX(src1, src2, srcpitch, w, &score.mVar[phase], &score.mVarShift[phase]);
-
-				phase ^= 1;
-				src1 = (const char *)src1 + srcpitch;
-				src2 = (const char *)src2 + srcpitch;
-			} while(--h);
-
-			__asm emms
-			return score;
-		}
-#endif
 
 		bool firstfield = true;
 		do {
@@ -278,108 +187,6 @@ namespace {
 
 		return score;
 	}
-
-#ifdef VD_CPU_X86
-	#pragma warning(disable: 4799)	// warning C4799: function '`anonymous namespace'::ComputeScanLineImprovement_XRGB8888_MMX' has no EMMS instruction
-
-	void __declspec(naked) ComputeScanLineImprovement_L8_MMX(const void *src1, const void *src2, ptrdiff_t pitch, uint32 w, sint64 *var, sint64 *varshift) {
-		__asm {
-			push		ebx
-
-			mov			eax,[esp+8]
-			mov			ecx,[esp+16]
-			mov			edx,[esp+12]
-			mov			ebx,[esp+20]
-
-			pxor		mm5,mm5
-			pxor		mm6,mm6
-
-			sub			ebx, 3
-			jbe			xfin
-	xloop:
-			movd		mm0,[eax]
-			pxor		mm7,mm7
-
-			movd		mm1,[eax+ecx*2]
-			punpcklbw	mm0,mm7			;mm0 = pA
-
-			movd		mm2,[eax+ecx]
-			punpcklbw	mm1,mm7			;mm1 = pC
-
-			movd		mm3,[edx+ecx]
-			punpcklbw	mm2,mm7			;mm2 = pB
-
-			punpcklbw	mm3,mm7			;mm3 = pE
-			paddw		mm0,mm1			;mm0 = pA + pC
-
-			paddw		mm3,mm3			;mm3 = 2*pE
-			paddw		mm2,mm2			;mm2 = 2*pB
-
-			psubw		mm3,mm0			;mm3 = 2*pE - (pA + pC)
-			psubw		mm0,mm2			;mm0 = pA + pC - 2*pB
-
-			pmaddwd		mm3,mm3			;mm3 = sq(pA + pC - 2*pE)	[mm5 mm3 ---]
-			add			eax,4
-
-			pmaddwd		mm0,mm0			;mm0 = sq(pA + pC - 2*pB)	[mm0 mm5 mm3]
-			add			edx,4
-
-			paddd		mm5,mm3
-			sub			ebx,4
-
-			paddd		mm6,mm0
-			ja			xloop
-			jz			xend_
-	xfin:
-			pcmpeqb		mm4, mm4
-			mov			ebx, [esp+20]
-			and			ebx, 3
-			shl			ebx, 4
-			movd		mm0, ebx
-			psrlq		mm4, mm0
-
-			movd		mm0,[eax]
-			movd		mm1,[eax+ecx*2]
-			punpcklbw	mm0,mm7			;mm0 = pA
-			movd		mm2,[eax+ecx]
-			punpcklbw	mm1,mm7			;mm1 = pC
-			movd		mm3,[edx+ecx]
-			punpcklbw	mm2,mm7			;mm2 = pB
-			punpcklbw	mm3,mm7			;mm3 = pE
-			paddw		mm0,mm1			;mm0 = pA + pC
-			paddw		mm3,mm3			;mm3 = 2*pE
-			paddw		mm2,mm2			;mm2 = 2*pB
-			psubw		mm3,mm0			;mm3 = 2*pE - (pA + pC)
-			psubw		mm0,mm2			;mm0 = pA + pC - 2*pB
-			pand		mm3,mm4
-			pand		mm0,mm4
-			pmaddwd		mm3,mm3			;mm3 = sq(pA + pC - 2*pE)	[mm5 mm3 ---]
-			pmaddwd		mm0,mm0			;mm0 = sq(pA + pC - 2*pB)	[mm0 mm5 mm3]
-			paddd		mm5,mm3
-			paddd		mm6,mm0
-	xend_:
-			movq		mm0, mm6
-			psrlq		mm0, 32
-			movq		mm1, mm5
-			psrlq		mm1, 32
-			paddd		mm0, mm6
-			movd		eax, mm0
-			paddd		mm1, mm5
-			movd		edx, mm1
-
-			mov			ecx, [esp+24]
-			add			dword ptr [ecx], eax
-			adc			dword ptr [ecx+4], 0
-
-			mov			ecx, [esp+28]
-			add			dword ptr [ecx], edx
-			adc			dword ptr [ecx+4], 0
-
-			pop			ebx
-			ret
-		}
-	}
-#endif
 
 #if defined(VD_CPU_X86) || defined(VD_CPU_AMD64)
 	IVTCScore ComputeScanImprovement_L8_SSE2(const void *src1, const void *src2, ptrdiff_t srcpitch, uint32 w, uint32 h) {
@@ -465,29 +272,12 @@ namespace {
 	}
 #endif
 
-	IVTCScore ComputeScanImprovement(const void *src1, const void *src2, ptrdiff_t srcpitch, uint32 w, uint32 h) {
-#if defined(VD_CPU_X86) || defined(VD_CPU_AMD64)
+	IVTCScore ComputeScanImprovement(const void *src1, const void *src2, ptrdiff_t srcpitch, uint32 w, uint32 h)
+	{
 		if (SSE2_enabled)
 			return ComputeScanImprovement_L8_SSE2(src1, src2, srcpitch, w, h);
-#endif
 
 		IVTCScore score = {0};
-
-#ifdef VD_CPU_X86
-		if (MMX_enabled) {
-			int phase = 0;
-			do {
-				ComputeScanLineImprovement_L8_MMX(src1, src2, srcpitch, w, &score.mVar[phase], &score.mVarShift[phase]);
-
-				phase ^= 1;
-				src1 = (const char *)src1 + srcpitch;
-				src2 = (const char *)src2 + srcpitch;
-			} while(--h);
-
-			__asm emms
-			return score;
-		}
-#endif
 
 		bool firstfield = true;
 		do {

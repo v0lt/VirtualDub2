@@ -41,8 +41,6 @@ public:
 extern "C" void asm_mb_decode(uint32& bitbuf, int& bitcnt, const uint8 *& ptr, int mcu_length, MJPEGBlockDef *pmbd, short **dctarray);
 void mb_decode(uint32& bitbuf, int& bitcnt, const uint8 *& ptr, int mcu_length, MJPEGBlockDef *pmbd, short **dctarray);
 
-extern "C" void IDCT_mmx(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int ac_last);
-extern "C" void IDCT_isse(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int ac_last);
 extern "C" void IDCT_sse2(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int ac_last);
 
 ///////////////////////////////////////////////////////////////////////////
@@ -50,17 +48,6 @@ extern "C" void IDCT_sse2(signed short *dct_coeff, void *dst, long pitch, int in
 //		Tables
 //
 ///////////////////////////////////////////////////////////////////////////
-
-static const char MJPEG_zigzag_mmx[64] = {		// the reverse zigzag scan order
-	 0,  2,  8, 16, 10,  4,  6, 12,
-	18, 24, 32, 26, 20, 14,  1,  3,
-	 9, 22, 28, 34, 40, 48, 42, 36,
-	30, 17, 11,  5,  7, 13, 19, 25,
-	38, 44, 50, 56, 58, 52, 46, 33,
-	27, 21, 15, 23, 29, 35, 41, 54,
-	60, 62, 49, 43, 37, 31, 39, 45,
-	51, 57, 59, 53, 47, 55, 61, 63,
-};
 
 static const char MJPEG_zigzag_sse2[64]={
 	 0,  4,  8, 16, 12,  1,  5,  9,
@@ -528,7 +515,7 @@ const uint8 *MJPEGDecoder::decodeQuantTables(const uint8 *psrc) {
 	int *dst;
 	int n;
 
-	const char *zigzag = SSE2_enabled ? MJPEG_zigzag_sse2 : MJPEG_zigzag_mmx;
+	const char *zigzag = MJPEG_zigzag_sse2;
 
 	psrc += 2;	// skip length
 	while(*psrc != 0xff) {
@@ -774,16 +761,7 @@ const uint8 *MJPEGDecoder::decodeMCUs(const uint8 *ptr, bool odd_field) {
 
 	void (*pIDCT)(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int ac_last);
 
-#ifdef _M_IX86
-	if (SSE2_enabled)
-		pIDCT = IDCT_sse2;
-	else if (ISSE_enabled)
-		pIDCT = IDCT_isse;
-	else
-		pIDCT = IDCT_mmx;
-#else
 	pIDCT = IDCT_sse2;
-#endif
 
 	mcu = 0;
 	__try {
@@ -952,21 +930,6 @@ const uint8 *MJPEGDecoder::decodeMCUs(const uint8 *ptr, bool odd_field) {
 //	return ptr - ((31-bitcnt)>>3);
 	return ptr - 8;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void mb_decode(uint32& bitheap0, int& bitcnt0, const uint8 *& src0, int mcu_length, MJPEGBlockDef *block, short **dctarray) {

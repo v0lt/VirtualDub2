@@ -113,102 +113,6 @@ xloop:
 		ret
 	};
 }
-
-static void __declspec(naked) asm_blend_row_MMX(void *dst, const void *src, uint32 w, ptrdiff_t srcpitch) {
-	static const __declspec(align(8)) __int64 mask0 = 0xfcfcfcfcfcfcfcfci64;
-	static const __declspec(align(8)) __int64 mask1 = 0x7f7f7f7f7f7f7f7fi64;
-	static const __declspec(align(8)) __int64 mask2 = 0x3f3f3f3f3f3f3f3fi64;
-	__asm {
-		push	ebp
-		push	edi
-		push	esi
-		push	ebx
-
-		mov		edi,[esp+20]
-		mov		esi,[esp+24]
-		sub		edi,esi
-		mov		ebp,[esp+28]
-		mov		edx,[esp+32]
-
-		movq	mm5,mask0
-		movq	mm6,mask1
-		movq	mm7,mask2
-		inc		ebp
-		shr		ebp,1
-xloop:
-		movq	mm2,[esi]
-		movq	mm0,mm5
-
-		movq	mm1,[esi+edx]
-		pand	mm0,mm2
-
-		psrlq	mm1,1
-		movq	mm2,[esi+edx*2]
-
-		psrlq	mm2,2
-		pand	mm1,mm6
-
-		psrlq	mm0,2
-		pand	mm2,mm7
-
-		paddb	mm0,mm1
-		add		esi,8
-
-		paddb	mm0,mm2
-		dec		ebp
-
-		movq	[edi+esi-8],mm0
-		jne		xloop
-
-		pop		ebx
-		pop		esi
-		pop		edi
-		pop		ebp
-		ret
-	};
-}
-
-static void __declspec(naked) asm_blend_row_ISSE(void *dst, const void *src, uint32 w, ptrdiff_t srcpitch) {
-	__asm {
-		push	ebp
-		push	edi
-		push	esi
-		push	ebx
-
-		mov		edi,[esp+20]
-		mov		esi,[esp+24]
-		sub		edi,esi
-		mov		ebp,[esp+28]
-		mov		edx,[esp+32]
-
-		inc		ebp
-		shr		ebp,1
-		pcmpeqb	mm7, mm7
-
-		align	16
-xloop:
-		movq	mm0, [esi]
-		movq	mm2, mm7
-		pxor	mm0, mm7
-
-		pxor	mm2, [esi+edx*2]
-		pavgb	mm0, mm2
-		pxor	mm0, mm7
-
-		pavgb	mm0, [esi+edx]
-		add		esi,8
-
-		movq	[edi+esi-8],mm0
-		dec		ebp
-		jne		xloop
-
-		pop		ebx
-		pop		esi
-		pop		edi
-		pop		ebp
-		ret
-	};
-}
 #else
 static void asm_blend_row_clipped(void *dst0, const void *src0, uint32 w, ptrdiff_t srcpitch) {
 	uint32 *dst = (uint32 *)dst0;
@@ -1559,48 +1463,6 @@ xloop:
 		ela_X8R8G8B8_MMX(elabuf, (const uint8 *)topbuf, (const uint8 *)botbuf, w4);
 		nela_X8R8G8B8_scalar((uint32 *)dst, elabuf, (const uint8 *)(topbuf + 4), (const uint8 *)(botbuf + 4), w4);
 	}
-
-	void BlendScanLine_NELA_MMX_ISSE(void *dst, const void *srcT, const void *srcB, uint32 w, void *tempBuf) {
-		const uint32 *srcat = (const uint32 *)srcT;
-		const uint32 *srcab = (const uint32 *)srcB;
-		uint32 w16 = (w + 15) >> 4;
-		uint32 w4 = w16 * 4;
-		uint32 *elabuf = (uint32 *)tempBuf;
-		uint32 *topbuf = elabuf + 40*w16;
-		uint32 *botbuf = topbuf + w4 + 8;
-
-		uint32 woffset = w & 15;
-		topbuf[0] = topbuf[1] = topbuf[2] = topbuf[3] = (srcat[0] & 0xff) * 0x01010101;
-		botbuf[0] = botbuf[1] = botbuf[2] = botbuf[3] = (srcab[0] & 0xff) * 0x01010101;
-
-		for(uint32 x=0; x<w4; ++x) {
-			topbuf[x+4] = srcat[x];
-			botbuf[x+4] = srcab[x];
-		}
-
-		if (woffset) {
-			uint8 *topfinal = (uint8 *)&topbuf[w4] + woffset;
-			uint8 *botfinal = (uint8 *)&botbuf[w4] + woffset;
-			const uint8 tv = topfinal[-1];
-			const uint8 bv = botfinal[-1];
-
-			for(uint32 i = woffset; i < 16; ++i) {
-				*topfinal++ = tv;
-				*botfinal++ = bv;
-			}
-		}
-
-		topbuf[w4+4] = topbuf[w4+5] = topbuf[w4+6] = topbuf[w4+7] = topbuf[w4+3];
-		botbuf[w4+4] = topbuf[w4+5] = topbuf[w4+6] = topbuf[w4+7] = botbuf[w4+3];
-
-		if (ISSE_enabled) {
-			ela_L8_ISSE(elabuf, topbuf, botbuf, w16);
-			nela_L8_ISSE(dst, elabuf, w16);
-		} else {
-			ela_L8_MMX(elabuf, topbuf, botbuf, w16);
-			nela_L8_MMX(dst, elabuf, w16);
-		}
-	}
 #endif
 
 	void BlendScanLine_NELA_SSE2(void *dst, const void *srcT, const void *srcB, uint32 w, __m128i *tempBuf) {
@@ -1681,16 +1543,6 @@ xloop:
 				BlendScanLine_NELA_SSE2((char *)dst + dstpitch*y, srcat, srcab, w, (__m128i *)elabuf);
 			}
 		}
-#if defined(VD_CPU_X86)
-		else if (MMX_enabled || ISSE_enabled) {
-			for(uint32 y = y0; y < h - 1; y += 2) {
-				const __m128i *srcat = (const __m128i *)((const char *)src + srcpitch * (y-1));
-				const __m128i *srcab = (const __m128i *)((const char *)src + srcpitch * (y+1));
-
-				BlendScanLine_NELA_MMX_ISSE((char *)dst + dstpitch*y, srcat, srcab, w, (uint8 *)elabuf);
-			}
-		}
-#endif
 		else {
 			for(uint32 y = y0; y < h - 1; y += 2) {
 				const __m128i *srcat = (const __m128i *)((const char *)src + srcpitch * (y-1));
@@ -1724,130 +1576,6 @@ xloop:
 		} while(--h);
 	}
 
-#if defined(VD_CPU_X86)
-	void __declspec(naked) __cdecl Average_MMX(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
-		static const __declspec(align(8)) uint64 x7fb = 0x7f7f7f7f7f7f7f7f;
-		static const __declspec(align(8)) uint64 xfeb = 0xfefefefefefefefe;
-
-		__asm {
-			push		ebp
-			push		edi
-			push		esi
-			push		ebx
-
-			mov			esi, [esp+24+16]
-			mov			eax, [esp+4+16]
-			shl			esi, 4
-			mov			ecx, [esp+12+16]
-			mov			edx, [esp+16+16]
-			mov			ebp, [esp+20+16]
-			mov			edi, [esp+8+16]
-			sub			edi, esi
-			sub			ebp, esi
-
-			movq		mm6, x7fb
-			movq		mm7, xfeb
-
-			mov			esi, [esp+28+16]
-yloop:
-			mov			ebx, [esp+24+16]
-mainRowLoop:
-			movq		mm0, [ecx]
-			movq		mm3, [ecx + 8]
-			movq		mm1, mm0
-			movq		mm2, [edx]
-			movq		mm4, mm3
-			movq		mm5, [edx + 8]
-			por			mm1, mm2
-			pxor		mm0, mm2
-			por			mm4, mm5
-			pxor		mm3, mm5
-			psrlq		mm0, 1
-			pand		mm3, mm7
-			pand		mm0, mm6
-			psrlq		mm3, 1
-			psubb		mm1, mm0
-			psubb		mm4, mm3
-			add			ecx, 16
-			movq		[eax], mm1
-			movq		[eax+8], mm4
-			add			edx, 16
-			add			eax, 16
-			dec			ebx
-			jne			mainRowLoop
-
-			add			eax, edi
-			add			ecx, ebp
-			add			edx, ebp
-			dec			esi
-			jne			yloop
-
-			emms
-			pop			ebx
-			pop			esi
-			pop			edi
-			pop			ebp
-			ret	
-		}
-	}
-
-	void __declspec(naked) __cdecl Average_ISSE(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
-		static const __declspec(align(8)) uint64 x7fb = 0x7f7f7f7f7f7f7f7f;
-		static const __declspec(align(8)) uint64 xfeb = 0xfefefefefefefefe;
-
-		__asm {
-			push		ebp
-			push		edi
-			push		esi
-			push		ebx
-
-			mov			esi, [esp+24+16]
-			mov			eax, [esp+4+16]
-			shl			esi, 4
-			mov			ecx, [esp+12+16]
-			mov			edx, [esp+16+16]
-			mov			ebp, [esp+20+16]
-			mov			edi, [esp+8+16]
-			sub			edi, esi
-			sub			ebp, esi
-
-			movq		mm6, x7fb
-			movq		mm7, xfeb
-
-			mov			esi, [esp+28+16]
-yloop:
-			mov			ebx, [esp+24+16]
-mainRowLoop:
-			movq		mm0, [ecx]
-			movq		mm1, [ecx + 8]
-			movq		mm2, [edx]
-			movq		mm3, [edx + 8]
-			pavgb		mm0, mm2
-			pavgb		mm1, mm3
-			movq		[eax], mm0
-			add			ecx, 16
-			add			edx, 16
-			movq		[eax+8], mm1
-			add			eax, 16
-			dec			ebx
-			jne			mainRowLoop
-
-			add			eax, edi
-			add			ecx, ebp
-			add			edx, ebp
-			dec			esi
-			jne			yloop
-
-			emms
-			pop			ebx
-			pop			esi
-			pop			edi
-			pop			ebp
-			ret	
-		}
-	}
-#endif
-
 #if defined(VD_CPU_X86) || defined(VD_CPU_AMD64)
 	void Average_SSE2(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
 		do {
@@ -1867,18 +1595,8 @@ mainRowLoop:
 
 	void InterpPlane_Bob(void *dst, ptrdiff_t dstpitch, const void *src, ptrdiff_t srcpitch, uint32 w, uint32 h, bool interpField2) {
 		void (*blend_func)(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h);
-#if defined(VD_CPU_X86)
-		if (SSE2_enabled)
-			blend_func = Average_SSE2;
-		else if (ISSE_enabled)
-			blend_func = Average_ISSE;
-		else if (MMX_enabled)
-			blend_func = Average_MMX;
-		else
-			blend_func = Average_scalar;
-#else
+
 		blend_func = Average_SSE2;
-#endif
 
 		w = (w + 3) >> 2;
 
@@ -1899,23 +1617,12 @@ mainRowLoop:
 
 		if (interpField2)
 			memcpy((char *)dst + dstpitch*(h - 1), (const char *)src + srcpitch*(h - 1), w*4);
-
-#ifdef _M_IX86
-		if (MMX_enabled)
-			__asm emms
-#endif
 	}
 
 	void BlendPlane(void *dst, ptrdiff_t dstpitch, const void *src, ptrdiff_t srcpitch, uint32 w, uint32 h) {
 		void (*blend_func)(void *, const void *, uint32, ptrdiff_t);
-#if defined(VD_CPU_X86)
-		if (SSE2_enabled)
-			blend_func = asm_blend_row_SSE2;
-		else
-			blend_func = ISSE_enabled ? asm_blend_row_ISSE : MMX_enabled ? asm_blend_row_MMX : asm_blend_row;
-#else
+
 		blend_func = asm_blend_row_SSE2;
-#endif
 
 		w = (w + 3) >> 2;
 
@@ -1930,11 +1637,6 @@ mainRowLoop:
 			} while(--h);
 
 		asm_blend_row_clipped((char *)dst + dstpitch, src, w, srcpitch);
-
-#ifdef _M_IX86
-		if (MMX_enabled)
-			__asm emms
-#endif
 	}
 
 	void Absdiff_SSE2(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
@@ -1955,65 +1657,6 @@ mainRowLoop:
 			src2 = (char *)src2 + srcPitch;
 		} while(--h);
 	}
-
-#if defined(VD_CPU_X86)
-	void  __declspec(naked) __stdcall Absdiff_MMX(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
-		__asm {
-			push		ebp
-			push		edi
-			push		esi
-			push		ebx
-
-			mov			esi, [esp+24+16]
-			mov			eax, [esp+4+16]
-			shl			esi, 4
-			mov			ecx, [esp+12+16]
-			mov			edx, [esp+16+16]
-			mov			ebp, [esp+20+16]
-			mov			edi, [esp+8+16]
-			sub			edi, esi
-			sub			ebp, esi
-
-			mov			esi, [esp+28+16]
-yloop:
-			mov			ebx, [esp+24+16]
-mainRowLoop:
-			movq		mm0, [ecx]
-			movq		mm1, [edx]
-			movq		mm3, [ecx + 8]
-			movq		mm2, mm0
-			movq		mm4, [edx + 8]
-			movq		mm5, mm3
-			psubusb		mm0, mm1
-			psubusb		mm1, mm2
-			psubusb		mm3, mm4
-			psubusb		mm4, mm5
-			por			mm0, mm1
-			por			mm3, mm4
-
-			movq		[eax], mm0
-			movq		[eax+8], mm3
-			add			ecx, 16
-			add			edx, 16
-			add			eax, 16
-			dec			ebx
-			jne			mainRowLoop
-
-			add			eax, edi
-			add			ecx, ebp
-			add			edx, ebp
-			dec			esi
-			jne			yloop
-
-			emms
-			pop			ebx
-			pop			esi
-			pop			edi
-			pop			ebp
-			ret			28
-		}
-	}
-#endif
 
 	void Absdiff_scalar(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
 		uint32 w = w16 << 4;
@@ -2070,200 +1713,6 @@ mainRowLoop:
 			src2 = (char *)src2 + srcPitch;
 		} while(--h);
 	}
-
-#if defined(VD_CPU_X86)
-	void __declspec(naked) __stdcall AbsDiffBlended_MMX(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
-		__asm {
-			push		ebp
-			push		edi
-			push		esi
-			push		ebx
-
-			mov			esi, [esp+24+16]
-			mov			eax, [esp+4+16]
-			shl			esi, 4
-			mov			ecx, [esp+12+16]
-			mov			ebx, eax
-			mov			edx, [esp+16+16]
-			add			ebx, [esp+8+16]
-			sub			dword ptr [esp+8+16], esi
-			sub			dword ptr [esp+20+16], esi
-
-			mov			esi, [esp+24+16]
-firstRowLoop:
-			movq		mm0, [ecx]
-			movq		mm1, [edx]
-			movq		mm3, [ecx + 8]
-			movq		mm2, mm0
-			movq		mm4, [edx + 8]
-			movq		mm5, mm3
-			psubusb		mm0, mm1
-			psubusb		mm1, mm2
-			psubusb		mm3, mm4
-			psubusb		mm4, mm5
-			por			mm0, mm1
-			por			mm3, mm4
-			movq		[eax], mm0
-			movq		[eax+8], mm3
-			movq		[ebx], mm0
-			movq		[ebx+8], mm3
-			add			ecx, 16
-			add			edx, 16
-			add			eax, 16
-			add			ebx, 16
-			dec			esi
-			jne			firstRowLoop
-
-			mov			edi, [esp+28+16]
-			dec			edi
-			jz			xit
-yloop:
-			mov			esi, [esp+24+16]
-mainRowLoop:
-			movq		mm0, [ecx]
-			movq		mm1, [edx]
-			movq		mm3, [ecx + 8]
-			movq		mm2, mm0
-			movq		mm4, [edx + 8]
-			movq		mm5, mm3
-			psubusb		mm0, mm1
-			psubusb		mm1, mm2
-			psubusb		mm3, mm4
-			psubusb		mm4, mm5
-			por			mm0, mm1
-			por			mm3, mm4
-
-			movq		mm1, [eax]
-			movq		mm2, mm0
-			movq		mm4, [eax+8]
-			movq		mm5, mm3
-			por			mm0, mm1
-			por			mm3, mm6
-			pand		mm1, mm2
-			pand		mm4, mm5
-			psrlw		mm1, 1
-			psrlw		mm4, 1
-			psubb		mm0, mm1
-			psubb		mm3, mm4
-
-			movq		[eax], mm0
-			movq		[eax+8], mm3
-			movq		[ebx], mm2
-			movq		[ebx+8], mm5
-			add			ecx, 16
-			add			edx, 16
-			add			eax, 16
-			add			ebx, 16
-			dec			esi
-			jne			mainRowLoop
-
-			mov			eax, ebx
-			add			ebx, [esp+8+16]
-			add			ecx, [esp+20+16]
-			add			edx, [esp+20+16]
-			dec			edi
-			jne			yloop
-xit:
-			pop			ebx
-			pop			esi
-			pop			edi
-			pop			ebp
-			ret			28
-		}
-	}
-
-	void __declspec(naked) __stdcall AbsDiffBlended_ISSE(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
-		__asm {
-			push		ebp
-			push		edi
-			push		esi
-			push		ebx
-
-			mov			esi, [esp+24+16]
-			mov			eax, [esp+4+16]
-			shl			esi, 4
-			mov			ecx, [esp+12+16]
-			mov			ebx, eax
-			mov			edx, [esp+16+16]
-			add			ebx, [esp+8+16]
-			sub			dword ptr [esp+8+16], esi
-			sub			dword ptr [esp+20+16], esi
-
-			mov			esi, [esp+24+16]
-firstRowLoop:
-			movq		mm0, [ecx]
-			movq		mm1, [edx]
-			movq		mm3, [ecx + 8]
-			movq		mm2, mm0
-			movq		mm4, [edx + 8]
-			movq		mm5, mm3
-			psubusb		mm0, mm1
-			psubusb		mm1, mm2
-			psubusb		mm3, mm4
-			psubusb		mm4, mm5
-			por			mm0, mm1
-			por			mm3, mm4
-			movq		[eax], mm0
-			movq		[eax+8], mm3
-			movq		[ebx], mm0
-			movq		[ebx+8], mm3
-			add			ecx, 16
-			add			edx, 16
-			add			eax, 16
-			add			ebx, 16
-			dec			esi
-			jne			firstRowLoop
-
-			mov			edi, [esp+28+16]
-			dec			edi
-			jz			xit
-yloop:
-			mov			esi, [esp+24+16]
-mainRowLoop:
-			movq		mm0, [ecx]
-			movq		mm1, [edx]
-			movq		mm3, [ecx + 8]
-			movq		mm2, mm0
-			movq		mm4, [edx + 8]
-			movq		mm5, mm3
-			psubusb		mm0, mm1
-			psubusb		mm1, mm2
-			psubusb		mm3, mm4
-			psubusb		mm4, mm5
-			por			mm0, mm1
-			por			mm3, mm4
-
-			movq		mm1, [eax]
-			movq		mm4, [eax+8]
-			movq		[ebx], mm0
-			pavgb		mm0, mm1
-			movq		[ebx+8], mm3
-			pavgb		mm3, mm4
-
-			movq		[eax], mm0
-			movq		[eax+8], mm3
-			add			ecx, 16
-			add			edx, 16
-			add			eax, 16
-			add			ebx, 16
-			dec			esi
-			jne			mainRowLoop
-
-			mov			eax, ebx
-			add			ebx, [esp+8+16]
-			add			ecx, [esp+20+16]
-			add			edx, [esp+20+16]
-			dec			edi
-			jne			yloop
-xit:
-			pop			ebx
-			pop			esi
-			pop			edi
-			pop			ebp
-			ret			28
-		}
-	}
-#endif
 
 	void AbsDiffBlended_scalar(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
 		uint32 w = w16 << 4;
@@ -2410,230 +1859,6 @@ xit:
 			*dst2++ = pred;
 		} while(--w16);
 	}
-
-#if defined(VD_CPU_X86)
-	void __declspec(naked) __stdcall YadifTemporal_ISSE(void *dst,
-					const void *srct,
-					const void *srcb,
-					const void *srcAvgT0,	// field 1/3 average, two scanlines up
-					const void *srcAvgC0,	// field 1/3 average, center scanline
-					const void *srcAvgB0,	// field 1/3 average, two scanlines down
-					const void *srcAdfC0,	// field 1/3 absdiff, center scanline
-					const void *srcAdfP0,	// field 0/2 absdiff, averaged one scanline up and down
-					const void *srcAdfN0,	// field 2/4 absdiff, averaged one scanline up and down
-					uint32 w16
-					) {
-
-
-		__asm {
-			push	ebp
-			push	edi
-			push	esi
-			push	ebx
-
-			mov		edi, [esp+40+16]
-			shl		edi, 4
-			mov		eax, [esp+16+16]	;srcAvgT0
-			mov		ebx, [esp+8+16]		;srct
-			mov		esi, [esp+4+16]
-			add		[esp+4+16], edi
-			add		ebx, edi
-			add		[esp+12+16], edi
-			add		eax, edi
-			add		[esp+20+16], edi
-			add		[esp+24+16], edi
-			add		[esp+28+16], edi
-			add		[esp+32+16], edi
-			add		[esp+36+16], edi
-
-			neg		edi
-xloop:
-			mov		ecx, [esp+20+16]
-			mov		edx, [esp+12+16]
-			mov		ebp, [esp+24+16]
-
-			movq	mm0, [eax+edi]
-			movq	mm1, [ebx+edi]
-			movq	mm2, [ecx+edi]
-			movq	mm3, [edx+edi]
-			movq	mm4, [ebp+edi]
-
-			movq	mm6, mm1
-			psubusb	mm6, mm0	;subs(p1, p0)
-			psubusb	mm0, mm1	;subs(p0, p1)
-
-			movq	mm7, mm3
-			psubusb	mm7, mm4	;subs(p3, p4)
-			psubusb	mm4, mm3	;subs(p4, p3)
-
-			pmaxub	mm6, mm7	;max(subs(p1, p0), subs(p3, p4))
-			pmaxub	mm0, mm4	;max(subs(p0, p1), subs(p4, p3))
-
-			movq	mm5, mm1
-			pminub	mm1, mm3	;min(p3, p1)
-			movq	mm7, mm2
-			pmaxub	mm3, mm5	;max(p3, p1)
-			psubusb	mm1, mm2	;subs(min(p3, p1), p2)
-			psubusb	mm2, mm3	;subs(p2, max(p3, p1))
-
-			pminub	mm0, mm2	;min(subs(p2, max(p3, p1)), subs(p2, max(p3, p1)))
-			pminub	mm1, mm6	;min(subs(min(p3, p1), p2), max(subs(p1, p0), subs(p3, p4)))
-
-			pmaxub	mm0, mm1
-
-			mov		ecx, [esp+28+16]
-			mov		edx, [esp+32+16]
-			mov		ebp, [esp+36+16]
-			pxor	mm4, mm4
-			pavgb	mm4, [ecx+edi]
-			pmaxub	mm4, [edx+edi]
-			pmaxub	mm4, [ebp+edi]
-			pmaxub	mm0, mm4
-
-			movq	mm1, mm7
-			psubusb	mm1, mm0
-			paddusb	mm0, mm7
-
-			pminub	mm0, [esi]
-			pmaxub	mm0, mm1
-			movq	[esi], mm0
-			add		esi, 8
-
-			add		edi, 8
-			jnz		xloop
-
-			emms
-			pop		ebx
-			pop		esi
-			pop		edi
-			pop		ebp
-			ret		40
-		}
-	}
-
-	void __declspec(naked) __stdcall YadifTemporal_MMX(void *dst,
-					const void *srct,
-					const void *srcb,
-					const void *srcAvgT0,	// field 1/3 average, two scanlines up
-					const void *srcAvgC0,	// field 1/3 average, center scanline
-					const void *srcAvgB0,	// field 1/3 average, two scanlines down
-					const void *srcAdfC0,	// field 1/3 absdiff, center scanline
-					const void *srcAdfP0,	// field 0/2 absdiff, averaged one scanline up and down
-					const void *srcAdfN0,	// field 2/4 absdiff, averaged one scanline up and down
-					uint32 w16
-					) {
-		static const __declspec(align(8)) uint64 x7fb = 0x7f7f7f7f7f7f7f7f;
-
-		__asm {
-			push	ebp
-			push	edi
-			push	esi
-			push	ebx
-
-			mov		edi, [esp+40+16]
-			shl		edi, 4
-			mov		eax, [esp+16+16]	;srcAvgT0
-			mov		ebx, [esp+8+16]		;srct
-			mov		esi, [esp+4+16]
-			add		[esp+4+16], edi
-			add		ebx, edi
-			add		[esp+12+16], edi
-			add		eax, edi
-			add		[esp+20+16], edi
-			add		[esp+24+16], edi
-			add		[esp+28+16], edi
-			add		[esp+32+16], edi
-			add		[esp+36+16], edi
-
-			neg		edi
-xloop:
-			mov		ecx, [esp+20+16]
-			mov		edx, [esp+12+16]
-			mov		ebp, [esp+24+16]
-
-			movq	mm0, [eax+edi]
-			movq	mm1, [ebx+edi]
-			movq	mm2, [ecx+edi]
-			movq	mm3, [edx+edi]
-			movq	mm4, [ebp+edi]
-
-			movq	mm6, mm1
-			psubusb	mm6, mm0	;subs(p1, p0)
-			psubusb	mm0, mm1	;subs(p0, p1)
-
-			movq	mm7, mm3
-			psubusb	mm7, mm4	;subs(p3, p4)
-			psubusb	mm4, mm3	;subs(p4, p3)
-
-			psubusb	mm7, mm6
-			psubusb	mm4, mm0
-			paddusb	mm6, mm7	;max(subs(p1, p0), subs(p3, p4))
-			paddusb	mm0, mm4	;max(subs(p0, p1), subs(p4, p3))
-
-			movq	mm5, mm1
-			psubusb	mm1, mm3
-			paddusb	mm3, mm1	;max(p3, p1)
-			psubusb	mm5, mm1	;min(p3, p1)
-
-			movq	mm7, mm2
-			psubusb	mm5, mm2	;subs(min(p3, p1), p2)
-			psubusb	mm2, mm3	;subs(p2, max(p3, p1))
-
-			movq	mm1, mm2
-			psubusb	mm2, mm0
-			psubusb	mm1, mm2	;min(subs(p2, max(p3, p1)), max(subs(p0, p1), subs(p4, p3)))
-			movq	mm3, mm6
-			psubusb	mm6, mm5
-			psubusb	mm3, mm6	;min(subs(min(p3, p1), p2), max(subs(p1, p0), subs(p3, p4)))
-
-			psubusb	mm3, mm1
-			paddusb	mm1, mm3
-
-			mov		ecx, [esp+28+16]
-			mov		edx, [esp+32+16]
-			mov		ebp, [esp+36+16]
-			movq	mm6, [ecx+edi]
-			movq	mm0, mm6
-			psrlw	mm6, 1
-			pand	mm6, x7fb
-			psubb	mm0, mm6			;tdiffc = round(diffc, 0)
-			movq	mm2, [edx+edi]
-			movq	mm3, [ebp+edi]
-			psubusb	mm3, mm2
-			paddusb	mm2, mm3
-
-			psubusb	mm0, mm1
-			paddusb	mm1, mm0
-
-			psubusb	mm2, mm1
-			paddusb	mm1, mm2
-
-			movq	mm2, [esi]
-			movq	mm0, mm7
-			psubusb	mm0, mm1			;lower limit
-			paddusb	mm1, mm7			;upper limit
-
-			movq	mm3, mm2
-			psubusb	mm0, mm2
-			psubusb	mm2, mm1
-			psubusb	mm3, mm2
-			paddusb	mm3, mm0
-
-			movq	[esi], mm3
-			add		esi, 8
-
-			add		edi, 8
-			jnz		xloop
-
-			emms
-			pop		ebx
-			pop		esi
-			pop		edi
-			pop		ebp
-			ret		40
-		}
-	}
-#endif
 
 	void YadifTemporal_scalar(void *dst,
 					const void *srct,
@@ -3309,12 +2534,6 @@ void VDVideoFilterDeinterlace::Run_Yadif(bool keepField2) {
 				case kTypeAverage:
 					if (SSE2_enabled)
 						Average_SSE2(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-#if defined(VD_CPU_X86)
-					else if (ISSE_enabled)
-						Average_ISSE(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-					else if (MMX_enabled)
-						Average_MMX(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-#endif
 					else
 						Average_scalar(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
 					break;
@@ -3322,10 +2541,6 @@ void VDVideoFilterDeinterlace::Run_Yadif(bool keepField2) {
 				case kTypeAbsDiff:
 					if (SSE2_enabled)
 						Absdiff_SSE2(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-#if defined(VD_CPU_X86)
-					else if (MMX_enabled)
-						Absdiff_MMX(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-#endif
 					else
 						Absdiff_scalar(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
 					break;
@@ -3333,12 +2548,6 @@ void VDVideoFilterDeinterlace::Run_Yadif(bool keepField2) {
 				case kTypeAbsDiffBlended:
 					if (SSE2_enabled)
 						AbsDiffBlended_SSE2(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-#if defined(VD_CPU_X86)
-					else if (ISSE_enabled)
-						AbsDiffBlended_ISSE(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-					else if (MMX_enabled)
-						AbsDiffBlended_MMX(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
-#endif
 					else
 						AbsDiffBlended_scalar(planeBuffers[i].mStorage.data(), planePitch, srcPlanes[srcOffset].data, srcPlanes[srcOffset+2].data, srcPitch, planePitch >> 4, h2);
 					break;
@@ -3384,15 +2593,6 @@ void VDVideoFilterDeinterlace::Run_Yadif(bool keepField2) {
 				BlendScanLine_NELA_SSE2(dst, srcT, srcB, rowBytes, (__m128i *)elabuf);
 				YadifTemporal_SSE2(dst, srcT, srcB, srcAvgT, srcAvgC, srcAvgB, srcAdfC, srcAdfP, srcAdfN, planePitch >> 4);
 			}
-#if defined(VD_CPU_X86)
-			else if (ISSE_enabled) {
-				BlendScanLine_NELA_MMX_ISSE(dst, srcT, srcB, rowBytes, elabuf);
-				YadifTemporal_ISSE(dst, srcT, srcB, srcAvgT, srcAvgC, srcAvgB, srcAdfC, srcAdfP, srcAdfN, planePitch >> 4);
-			} else if (MMX_enabled) {
-				BlendScanLine_NELA_MMX_ISSE(dst, srcT, srcB, rowBytes, elabuf);
-				YadifTemporal_MMX(dst, srcT, srcB, srcAvgT, srcAvgC, srcAvgB, srcAdfC, srcAdfP, srcAdfN, planePitch >> 4);
-			}
-#endif
 			else {
 				BlendScanLine_NELA_scalar(dst, srcT, srcB, rowBytes, (uint8 *)elabuf);
 				YadifTemporal_scalar(dst, srcT, srcB, srcAvgT, srcAvgC, srcAvgB, srcAdfC, srcAdfP, srcAdfN, planePitch >> 4);
