@@ -413,11 +413,11 @@ struct VDXStreamControl {
 	sint64 timebase_den;
 
 	VDXStreamControl() {
-		version = 2;
+		version       = 2;
 		global_header = false;
-		use_offsets = false;
-		timebase_num = 0;
-		timebase_den = 0;
+		use_offsets   = false;
+		timebase_num  = 0;
+		timebase_den  = 0;
 	}
 };
 
@@ -515,18 +515,18 @@ struct VDXPictureCompress {
 	sint64 duration;
 
 	VDXPictureCompress() {
-		px = 0;
-		version = 1;
-		pts = VDX_NOPTS_VALUE;
-		dts = VDX_NOPTS_VALUE;
+		px       = nullptr;
+		version  = 1;
+		pts      = VDX_NOPTS_VALUE;
+		dts      = VDX_NOPTS_VALUE;
 		duration = 0;
 	}
 };
 
 enum {
-	kFormatCaps_UseVideo = 1,
-	kFormatCaps_UseAudio = 2,
-	kFormatCaps_Wildcard = 4,
+	kFormatCaps_UseVideo      = 1,
+	kFormatCaps_UseAudio      = 2,
+	kFormatCaps_Wildcard      = 4,
 	kFormatCaps_OffsetStreams = 8,
 };
 
@@ -602,10 +602,10 @@ enum {
 
 namespace vd2{
 	enum FormatConfidence {
-		kFormat_Unknown = -1,
-		kFormat_Reject = 0,
-		kFormat_Unwise = 1,
-		kFormat_Good = 2,
+		kFormat_Unknown    = -1,
+		kFormat_Reject     = 0,
+		kFormat_Unwise     = 1,
+		kFormat_Good       = 2,
 		kFormat_Elementary = 255,
 	};
 };
@@ -680,20 +680,20 @@ typedef void (*VDLogProc)(int severity, const wchar_t *format);
 
 enum {
 	VDICM_COMPRESS_INPUT_FORMAT = 1,  // query which format to use as input
-	VDICM_COMPRESS_QUERY = 2,         // same as compress_query but src is PixmapLayout
-	VDICM_COMPRESS_GET_FORMAT = 3,
-	VDICM_COMPRESS_GET_SIZE = 4,
-	VDICM_COMPRESS_BEGIN = 5,
-	VDICM_COMPRESS = 6,
-	VDICM_COMPRESS_MATRIX_INFO = 7,   // set vui options
-	VDICM_ENUMFORMATS = 8,            // list included fourcc codes
-	VDICM_LOGPROC = 9,                // attach log output
-	VDICM_COMPRESS2 = 10,             // same as compress but with more room to return extra data
-	VDICM_COMPRESS_INPUT_INFO = 11,   // test if format is known to encoder, irrespective of current settings
-	VDICM_GETSTREAMINFO = 12,         // fill values in VDXStreamInfo
-	VDICM_STREAMCONTROL = 13,         // adjust encoding options for given container
-	VDICM_COMPRESS_TRUNCATE = 14,     // do not receive more frames, just flush delayed
-	VDICM_GETHANDLER = 15,            // fourcc to identify codec in AVI (instead of icinfo)
+	VDICM_COMPRESS_QUERY        = 2,  // same as compress_query but src is PixmapLayout
+	VDICM_COMPRESS_GET_FORMAT   = 3,
+	VDICM_COMPRESS_GET_SIZE     = 4,
+	VDICM_COMPRESS_BEGIN        = 5,
+	VDICM_COMPRESS              = 6,
+	VDICM_COMPRESS_MATRIX_INFO  = 7,  // set color space and color range
+	VDICM_ENUMFORMATS           = 8,  // list included fourcc codes
+	VDICM_LOGPROC               = 9,  // attach log output
+	VDICM_COMPRESS2             = 10, // same as compress but with more room to return extra data
+	VDICM_COMPRESS_INPUT_INFO   = 11, // test if format is known to encoder, irrespective of current settings
+	VDICM_GETSTREAMINFO         = 12, // fill values in VDXStreamInfo
+	VDICM_STREAMCONTROL         = 13, // adjust encoding options for given container
+	VDICM_COMPRESS_TRUNCATE     = 14, // do not receive more frames, just flush delayed
+	VDICM_GETHANDLER            = 15, // fourcc to identify codec in AVI (instead of icinfo)
 };
 
 enum {
