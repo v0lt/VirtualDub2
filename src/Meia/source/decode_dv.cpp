@@ -422,14 +422,11 @@ namespace {
 #ifdef _M_AMD64
 		mpIDCT = &g_VDMPEGIDCT_sse2;
 #else
-		if (flags & CPUF_SUPPORTS_SSE2)
+		if (flags & CPUF_SUPPORTS_SSE2) {
 			mpIDCT = &g_VDMPEGIDCT_sse2;
-		else if (flags & CPUF_SUPPORTS_INTEGER_SSE)
-			mpIDCT = &g_VDMPEGIDCT_isse;
-		else if (flags & CPUF_SUPPORTS_MMX)
-			mpIDCT = &g_VDMPEGIDCT_mmx;
-		else
+		} else {
 			mpIDCT = &g_VDMPEGIDCT_scalar;
+		}
 #endif
 	}
 

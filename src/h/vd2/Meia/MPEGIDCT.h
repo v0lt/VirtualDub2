@@ -106,7 +106,6 @@ extern const VDMPEGIDCTSet g_VDMPEGIDCT_reference;				// Hou row/column
 
 #ifndef _M_AMD64
 extern const VDMPEGIDCTSet g_VDMPEGIDCT_scalar;					// Feig-Winograd (scalar)
-extern const VDMPEGIDCTSet g_VDMPEGIDCT_mmx;					// Intel AP-922 (MMX)
 extern const VDMPEGIDCTSet g_VDMPEGIDCT_isse;					// Intel AP-922 (MMX2) with 4x4 VR pruning
 #endif
 extern const VDMPEGIDCTSet g_VDMPEGIDCT_sse2;					// Intel AP-922 (SSE2) with 4x4 VR pruning

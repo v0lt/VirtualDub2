@@ -129,9 +129,6 @@
     <YASM Include="source\a_predict_isse.asm">
       <Filter>Assembly Files %28x86%29</Filter>
     </YASM>
-    <YASM Include="source\a_predict_mmx.asm">
-      <Filter>Assembly Files %28x86%29</Filter>
-    </YASM>
     <YASM Include="source\a_predict_scalar.asm">
       <Filter>Assembly Files %28x86%29</Filter>
     </YASM>

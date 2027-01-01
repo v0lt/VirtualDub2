@@ -144,14 +144,11 @@ void VDJPEGDecoder::Begin(const void *src, uint32 srclen) {
 	mpIDCT = &g_VDMPEGIDCT_sse2;
 #else
 	long cpuflags = CPUGetEnabledExtensions();
-	if (cpuflags & CPUF_SUPPORTS_SSE2)
+	if (cpuflags & CPUF_SUPPORTS_SSE2) {
 		mpIDCT = &g_VDMPEGIDCT_sse2;
-	else if (cpuflags & CPUF_SUPPORTS_INTEGER_SSE)
-		mpIDCT = &g_VDMPEGIDCT_isse;
-	else if (cpuflags & CPUF_SUPPORTS_MMX)
-		mpIDCT = &g_VDMPEGIDCT_mmx;
-	else
+	} else {
 		mpIDCT = &g_VDMPEGIDCT_scalar;
+	}
 #endif
 
 	mpScan = mpIDCT->pAltScan ? mpIDCT->pAltScan : zigzag;

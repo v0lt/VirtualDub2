@@ -35,7 +35,6 @@ struct VDMPEGPredictorSet {
 
 extern const VDMPEGPredictorSet g_VDMPEGPredict_reference;
 extern "C" const VDMPEGPredictorSet g_VDMPEGPredict_scalar;
-extern "C" const VDMPEGPredictorSet g_VDMPEGPredict_mmx;
 extern "C" const VDMPEGPredictorSet g_VDMPEGPredict_isse;
 extern "C" const VDMPEGPredictorSet g_VDMPEGPredict_sse2;
 

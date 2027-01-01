@@ -1482,14 +1482,6 @@ void VideoSourceMPEG::UpdateAcceleration() {
 			mpDecoder->SetPredictors(&g_VDMPEGPredict_sse2);
 			mpDecoder->SetConverters(&g_VDMPEGConvert_isse);
 			mpDecoder->SetIDCTs(&g_VDMPEGIDCT_isse);
-		} else if ((flags & isse_flags) == isse_flags) {
-			mpDecoder->SetPredictors(&g_VDMPEGPredict_isse);
-			mpDecoder->SetConverters(&g_VDMPEGConvert_isse);
-			mpDecoder->SetIDCTs(&g_VDMPEGIDCT_isse);
-		} else if ((flags & mmx_flags) == mmx_flags) {
-			mpDecoder->SetPredictors(&g_VDMPEGPredict_mmx);
-			mpDecoder->SetConverters(&g_VDMPEGConvert_mmx);
-			mpDecoder->SetIDCTs(&g_VDMPEGIDCT_mmx);
 		} else {
 			mpDecoder->SetPredictors(&g_VDMPEGPredict_scalar);
 			mpDecoder->SetConverters(&g_VDMPEGConvert_scalar);

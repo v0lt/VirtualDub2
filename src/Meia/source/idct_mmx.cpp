@@ -17,7 +17,6 @@
 extern "C" void _mm_sfence();
 #endif
 
-extern "C" void IDCT_mmx(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int pos);
 extern "C" void IDCT_isse(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int pos);
 extern "C" void IDCT_sse2(signed short *dct_coeff, void *dst, long pitch, int intra_flag, int pos);
 
@@ -28,19 +27,6 @@ using namespace nsVDMPEGTables;
 namespace nsVDMPEGIDCTMMX {
 
 #ifndef _M_AMD64
-		static void mmx_idct_intra(unsigned char *dst, int pitch, short *tmp, int last_pos) {
-			IDCT_mmx(tmp, dst, pitch, 1, last_pos);
-		}
-
-		static void mmx_idct_nonintra(unsigned char *dst, int pitch, short *tmp, int last_pos) {
-			IDCT_mmx(tmp, dst, pitch, 0, last_pos);
-		}
-
-		static void mmx_idct_test(short *tmp, int last_pos) {
-			IDCT_mmx(tmp, NULL, 0, 2, last_pos);
-			__asm emms
-		}
-
 		static void isse_idct_intra(unsigned char *dst, int pitch, short *tmp, int last_pos) {
 	#ifdef VERIFY_ROW_SHORTCUT
 			short test1[64], test2[64];
@@ -142,14 +128,6 @@ namespace nsVDMPEGIDCTMMX {
 };
 
 #ifndef _M_AMD64
-const struct VDMPEGIDCTSet g_VDMPEGIDCT_mmx = {
-	(tVDMPEGIDCT)nsVDMPEGIDCTMMX::mmx_idct_intra,
-	(tVDMPEGIDCT)nsVDMPEGIDCTMMX::mmx_idct_nonintra,
-	(tVDMPEGIDCTTest)nsVDMPEGIDCTMMX::mmx_idct_test,
-	NULL,
-	nsVDMPEGIDCTMMX::zigzag_reordered,
-};
-
 const struct VDMPEGIDCTSet g_VDMPEGIDCT_isse = {
 	(tVDMPEGIDCT)nsVDMPEGIDCTMMX::isse_idct_intra,
 	(tVDMPEGIDCT)nsVDMPEGIDCTMMX::isse_idct_nonintra,
